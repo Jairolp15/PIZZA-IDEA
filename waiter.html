@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>QuickBite – App Mesero</title>
+  <meta name="theme-color" content="#FF416C" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="QB Mesero" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/waiter.css?v=7" />
+  <script>
+    // Programmatic cache buster to clear sticky Service Worker and PWA caches
+    (async () => {
+      console.log('[CacheBuster] Clearing old caches and unregistering Service Workers...');
+      if ('caches' in window) {
+        try {
+          const keys = await caches.keys();
+          for (const key of keys) {
+            await caches.delete(key);
+            console.log('[CacheBuster] Deleted cache:', key);
+          }
+        } catch (e) {
+          console.error('[CacheBuster] Cache delete error:', e);
+        }
+      }
+      if ('serviceWorker' in navigator) {
+        try {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          for (const reg of regs) {
+            await reg.unregister();
+            console.log('[CacheBuster] Unregistered SW:', reg);
+          }
+        } catch (e) {
+          console.error('[CacheBuster] SW unregister error:', e);
+        }
+      }
+    })();
+  </script>
+</head>
+<body>
+
+<!-- ═══ PRINT AREA ═══ -->
+<div id="print-area"></div>
+
+<!-- ════════════════════════════════════
+     TABLE SELECTOR MODAL
+════════════════════════════════════ -->
+<div class="table-modal-overlay hidden" id="table-modal-overlay">
+  <div class="table-modal">
+    <h2>🪑 Seleccionar Mesa</h2>
+    <p class="subtitle">Elige la mesa para este pedido</p>
+    <div class="tables-grid" id="tables-grid"></div>
+    <button class="table-modal-confirm" id="confirm-table-btn"
+            onclick="confirmTableSelection()" disabled>
+      Confirmar Mesa
+    </button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     PRODUCT DETAIL MODAL
+════════════════════════════════════ -->
+<div class="modal-overlay hidden" id="modal-overlay"
+     onclick="if(event.target===this)closeModal()">
+</div>
+
+<!-- ════════════════════════════════════
+     PAYMENT MODAL
+════════════════════════════════════ -->
+<div class="modal-overlay hidden" id="payment-modal-overlay"
+     onclick="if(event.target===this)closePaymentModal()">
+</div>
+
+<!-- ════════════════════════════════════
+     SUCCESS MODAL
+════════════════════════════════════ -->
+<div class="modal-overlay hidden" id="success-modal-overlay"
+     style="align-items:center;justify-content:center">
+</div>
+
+<!-- ════════════════════════════════════
+     MAIN APP
+════════════════════════════════════ -->
+<div id="waiter-app">
+
+  <!-- ── HEADER ── -->
+  <header class="waiter-header">
+    <!-- Brand -->
+    <div class="waiter-brand" style="display: flex; gap: 8px; align-items: center;">
+      <img src="logo_bocados.jpg" alt="Logo" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover;" />
+      <div>
+        <div style="font-weight: 800; font-size: 16px; color: var(--text)">BOCADOS BURGUERS</div>
+        <div class="brand-sub" style="display:none">Mesero</div>
+      </div>
+    </div>
+
+    <!-- Center: table + sync -->
+    <div style="display:flex;align-items:center;gap:8px;flex:1;justify-content:center">
+      <div class="table-badge no-table" id="current-table-badge">🪑 Mesa</div>
+      <div class="sync-indicator">
+        <div class="sync-dot offline" id="sync-dot"></div>
+        <span id="sync-label" style="display:none">En línea</span>
+      </div>
+    </div>
+
+    <!-- Right: actions (tablet only) + change table btn -->
+    <div style="display:flex;align-items:center;gap:6px">
+      <div class="header-actions">
+        <a href="admin.html"
+           style="background:var(--surface2);border:1.5px solid var(--border);color:var(--text2);
+                  padding:6px 12px;border-radius:9px;font-size:12px;font-weight:600;
+                  text-decoration:none;display:flex;align-items:center;gap:5px">
+          ⚙️ Admin
+        </a>
+      </div>
+      <button onclick="showTableModal()"
+              style="background:var(--surface2);border:1.5px solid var(--border);
+                     color:var(--text2);padding:6px 11px;border-radius:9px;
+                     font-size:12px;font-weight:700;white-space:nowrap">
+        Cambiar
+      </button>
+    </div>
+  </header>
+
+  <!-- ── BODY ── -->
+  <div class="waiter-body">
+
+    <!-- ═══ MENU PANEL ═══ -->
+    <div class="menu-panel">
+
+      <!-- Search -->
+      <div class="menu-search-wrap">
+        <input type="text" class="menu-search-input" id="menu-search"
+               placeholder="Buscar producto..."
+               oninput="onSearch(this.value)" />
+      </div>
+
+      <!-- Category bar -->
+      <div class="category-bar" id="category-bar"></div>
+
+      <!-- Products -->
+      <div class="products-grid" id="products-grid"></div>
+    </div>
+
+    <!-- ═══ CART PANEL ═══ -->
+    <div class="cart-panel" id="cart-panel">
+
+      <!-- Drawer header (visible when open) -->
+      <div class="cart-drawer-header" id="cart-drawer-header" style="display:none">
+        <span class="cart-drawer-title">🛒 Pedido <span id="cart-count-drawer"></span></span>
+        <button class="cart-clear-btn" onclick="clearCart()">Limpiar todo</button>
+      </div>
+
+      <!-- Expandable drawer with items -->
+      <div class="cart-drawer" id="cart-drawer">
+        <div class="cart-items" id="cart-items">
+          <div class="cart-empty">
+            <div class="cart-empty-icon">🛒</div>
+            <div class="cart-empty-text">Agrega productos del menú</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subtotal row (in drawer) -->
+      <div class="cart-totals-row" id="cart-totals-row" style="display:none">
+        <button class="change-table-btn" onclick="showTableModal()">🪑 Cambiar mesa</button>
+        <span style="font-size:13px;color:var(--text2)">
+          Subtotal: <strong id="cart-subtotal" style="color:var(--text)">$0.00</strong>
+        </span>
+      </div>
+
+      <!-- Bottom bar (always visible on mobile) -->
+      <div class="cart-bar" id="cart-bar" onclick="toggleCartDrawer()">
+        <div class="cart-bar-info">
+          <div class="cart-icon-wrap">
+            🛒
+            <span class="cart-count" id="cart-count">0</span>
+          </div>
+          <div class="cart-bar-labels">
+            <div class="cart-bar-title">Ver pedido</div>
+            <div class="cart-bar-sub" id="cart-items-label">Carrito vacío</div>
+          </div>
+          <span class="cart-total-amount" id="cart-total-amount">$0.00</span>
+        </div>
+        <button class="checkout-btn" id="checkout-btn"
+                onclick="event.stopPropagation(); openPaymentModal()" disabled>
+          📝 Confirmar Pedido
+        </button>
+      </div>
+    </div>
+
+  </div><!-- /waiter-body -->
+</div><!-- /waiter-app -->
+
+<!-- ═══ SCRIPTS ═══ -->
+<script src="js/firebase-config.js?v=7"></script>
+<script src="js/db.js?v=7"></script>
+<script src="js/data.js?v=7"></script>
+<script src="js/payments.js?v=7"></script>
+<script src="js/auth.js?v=7"></script>
+<script src="js/firestore-sync.js?v=7"></script>
+<script src="js/waiter.js?v=7"></script>
+</body>
+</html>

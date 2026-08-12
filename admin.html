@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuickBite Admin – Panel de Administración</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+
+<!-- ═══════════ ADMIN AUTH ═══════════ -->
+<div id="admin-auth" style="display:flex;align-items:center;justify-content:center;height:100vh;background:#0a0a0a">
+  <div style="background:#1a1a1a;border-radius:20px;padding:32px;width:360px;border:1px solid #222">
+    <div style="text-align:center;margin-bottom:24px">
+      <img src="logo_bocados.jpg" alt="Logo" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; margin: 0 auto 12px; display: block;" />
+      <h1 style="font-size:24px;font-weight:900;color:#f0f0f0">BOCADOS BURGUERS</h1>
+      <p style="color:#666;font-size:14px;margin-top:4px">Panel de Administración</p>
+    </div>
+    <form onsubmit="adminLogin(event)">
+      <div style="margin-bottom:14px">
+        <label style="display:block;font-size:12px;color:#666;margin-bottom:6px;text-transform:uppercase">Correo</label>
+        <input id="admin-login-email" type="email" value="admin@quickbite.ve"
+          style="width:100%;background:#222;border:1.5px solid #333;border-radius:10px;padding:11px 14px;color:#f0f0f0;font-family:'Outfit',sans-serif;font-size:14px;outline:none"/>
+      </div>
+      <div style="margin-bottom:14px">
+        <label style="display:block;font-size:12px;color:#666;margin-bottom:6px;text-transform:uppercase">Contraseña</label>
+        <input id="admin-login-password" type="password" value="Admin123!"
+          style="width:100%;background:#222;border:1.5px solid #333;border-radius:10px;padding:11px 14px;color:#f0f0f0;font-family:'Outfit',sans-serif;font-size:14px;outline:none"/>
+      </div>
+      <p id="admin-login-error" style="color:#FF416C;font-size:13px;display:none;margin-bottom:10px"></p>
+      <button type="submit" style="width:100%;background:linear-gradient(135deg,#FF416C,#FF4B2B);color:#fff;border:none;border-radius:10px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif">
+        Ingresar
+      </button>
+    </form>
+    <p style="text-align:center;margin-top:16px;font-size:13px;color:#555">
+      <a href="index.html" style="color:#FF416C;text-decoration:none">← Volver a la App</a>
+    </p>
+  </div>
+</div>
+
+<!-- ═══════════ ADMIN LAYOUT ═══════════ -->
+<div id="admin-layout" class="admin-layout hidden">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo" style="display: flex; gap: 10px; align-items: center;">
+      <img src="logo_bocados.jpg" alt="Logo" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;" />
+      <div>
+        <div class="sidebar-logo-text">BOCADOS BURGUERS</div>
+        <span class="sidebar-logo-sub">Panel Admin</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-group">Principal</div>
+      <button class="nav-item active" data-page="dashboard" onclick="navigateTo('dashboard')">
+        <span class="nav-icon">📊</span> Dashboard
+      </button>
+      <button class="nav-item" data-page="analytics" onclick="navigateTo('analytics')" style="display:none">
+        <span class="nav-icon">📈</span> Analíticas
+      </button>
+      <button class="nav-item" data-page="orders" onclick="navigateTo('orders')">
+        <span class="nav-icon">📋</span> Pedidos
+        <span class="nav-badge" data-pending style="display:none">0</span>
+      </button>
+      <button class="nav-item" data-page="pos" onclick="navigateTo('pos')">
+        <span class="nav-icon">🛍️</span> Nuevo Pedido (POS)
+      </button>
+      <button class="nav-item" data-page="kitchen" onclick="navigateTo('kitchen')">
+        <span class="nav-icon">🪑</span> Mesas
+      </button>
+      <div class="nav-group">Gestión</div>
+      <button class="nav-item" data-page="menu" onclick="navigateTo('menu')">
+        <span class="nav-icon">🍔</span> Menú & Inventario
+      </button>
+      <button class="nav-item" data-page="coupons" onclick="navigateTo('coupons')" style="display:none">
+        <span class="nav-icon">🎟️</span> Cupones
+      </button>
+      <button class="nav-item" data-page="finance" onclick="navigateTo('finance')">
+        <span class="nav-icon">💰</span> Finanzas
+      </button>
+      <button class="nav-item" data-page="users" onclick="navigateTo('users')" style="display:none">
+        <span class="nav-icon">👥</span> Usuarios
+      </button>
+      <button class="nav-item" data-page="reviews" onclick="navigateTo('reviews')" style="display:none">
+        <span class="nav-icon">⭐</span> Reseñas
+      </button>
+      <button class="nav-item" data-page="support" onclick="navigateTo('support')" style="display:none">
+        <span class="nav-icon">💬</span> Soporte
+      </button>
+      <div class="nav-group">Sistema</div>
+      <button class="nav-item" data-page="customize" onclick="navigateTo('customize')" style="display:none">
+        <span class="nav-icon">🎨</span> Personalizar App
+      </button>
+      <button class="nav-item" data-page="settings" onclick="navigateTo('settings')">
+        <span class="nav-icon">⚙️</span> Configuración
+      </button>
+      <button class="nav-item" onclick="window.open('kitchen.html','_blank')" style="display:none">
+        <span class="nav-icon">🍳</span> Abrir Cocina ↗️
+      </button>
+      <button class="nav-item" onclick="window.open('waiter.html','_blank')">
+        <span class="nav-icon">🪑</span> App Mesero ↗️
+      </button>
+      <button class="nav-item" onclick="window.open('driver.html','_blank')" style="display:none">
+        <span class="nav-icon">🛵</span> Abrir Repartidores ↗️
+      </button>
+      <button class="nav-item" onclick="window.open('index.html','_blank')" style="display:none">
+        <span class="nav-icon">🏠</span> Ver App Pública
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user-avatar" id="sidebar-user-initial">A</div>
+      <div>
+        <div class="sidebar-user-name" id="sidebar-user-name">Admin</div>
+        <div class="sidebar-user-role" id="sidebar-user-role">admin</div>
+      </div>
+      <button style="margin-left:auto;background:none;border:none;color:#666;cursor:pointer;font-size:18px" onclick="adminLogout()" title="Cerrar sesión">🚪</button>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <main class="admin-main">
+    <!-- Topbar -->
+    <div class="admin-topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+        <h1 class="admin-topbar-title" id="admin-page-title">📊 Dashboard</h1>
+      </div>
+      <div class="admin-topbar-right">
+        <div id="admin-date" class="topbar-btn" style="cursor:default"></div>
+        <button class="topbar-btn" onclick="location.reload()">🔄 Actualizar</button>
+      </div>
+    </div>
+
+    <!-- ════ PAGE: DASHBOARD ════ -->
+    <div id="page-dashboard" class="admin-page active">
+      <div id="alerts-list" class="alert-list"></div>
+
+      <!-- Live Table Map Section -->
+      <div id="table-map-card" class="chart-card" style="margin-bottom: 24px; padding: 20px; border-radius: 12px; background: #1a1a1a; border: 1px solid #222;">
+        <div class="chart-title" style="margin-bottom:16px; display:flex; align-items:center; justify-content:space-between;">
+          <span style="font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 8px;">🪑 Mapa de Mesas en Vivo</span>
+          <span style="font-size:12px; font-weight:400; color:#888;">Actualizado en tiempo real</span>
+        </div>
+        <div id="live-table-map-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 14px;">
+          <!-- Rendered dynamically in JS -->
+        </div>
+      </div>
+
+      <div id="kpi-grid" class="kpi-grid"></div>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-title">📈 Ventas Últimos 7 Días</div>
+          <div class="chart-canvas-wrap"><canvas id="chart-sales"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">🏆 Productos Más Vendidos</div>
+          <div class="chart-canvas-wrap"><canvas id="chart-products"></canvas></div>
+        </div>
+      </div>
+      <div class="data-table-wrap">
+        <div class="table-header">
+          <span class="table-title">📋 Gestión de Pedidos</span>
+          <button class="btn-admin primary" onclick="navigateTo('orders')">Ver todos →</button>
+        </div>
+        <div id="recent-orders-list"></div>
+      </div>
+    </div>
+
+    <!-- ════ PAGE: ANALYTICS ════ -->
+    <div id="page-analytics" class="admin-page">
+      <div class="kpi-grid" id="analytics-kpi-grid"></div>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-title">💳 Ventas por Método de Pago (Mes)</div>
+          <div class="chart-canvas-wrap"><canvas id="chart-paymethods"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">⏱️ Tiempos de Despacho Promedio (min)</div>
+          <div class="chart-canvas-wrap"><canvas id="chart-deliverytimes"></canvas></div>
+        </div>
+      </div>
+      <div class="charts-grid" style="margin-top: 20px;">
+        <div class="chart-card" style="grid-column: 1 / -1; height: 350px;">
+          <div class="chart-title">🏆 Top 5 Productos con Mayores Ingresos ($)</div>
+          <div class="chart-canvas-wrap"><canvas id="chart-top-products-sales"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ PAGE: ORDERS ════ -->
+    <div id="page-orders" class="admin-page">
+      <div class="data-table-wrap">
+        <div class="table-header">
+          <div style="display:flex; flex-direction:column; gap:4px;">
+            <span class="table-title">Todos los Pedidos</span>
+            <span id="orders-total-sum" style="font-size:14px; color:var(--success); font-weight:bold;">Vendido en esta fecha: $0.00</span>
+          </div>
+          <div class="table-controls">
+            <input class="search-input" id="orders-search" placeholder="Buscar pedido o cliente..." oninput="renderOrdersTable()" />
+            <input type="date" class="filter-select" id="orders-date-filter" onchange="renderOrdersTable()" style="background:#0f172a; border:1px solid #334155; border-radius:8px; padding:8px; color:#fff;" />
+            <select class="filter-select" id="orders-status-filter" onchange="renderOrdersTable()">
+              <option value="all">Todos los estados</option>
+              <option value="pending">Pendiente</option>
+              <option value="preparing">Preparando</option>
+              <option value="on_way">En camino</option>
+              <option value="delivered">Entregado</option>
+              <option value="cancelled">Cancelado</option>
+            </select>
+            <select class="filter-select" id="orders-pay-filter" onchange="renderOrdersTable()">
+              <option value="all">Todos los pagos</option>
+              <option value="pending">Pago pendiente</option>
+              <option value="approved">Pago aprobado</option>
+              <option value="rejected">Pago rechazado</option>
+            </select>
+            <button class="btn-export" onclick="exportOrders()">📥 CSV</button>
+          </div>
+        </div>
+        <table class="data-table">
+          <thead><tr>
+            <th>Pedido</th><th>Cliente</th><th>Productos</th><th>Total</th>
+            <th>Método</th><th>Pago</th><th>Estado</th><th>Acciones</th>
+          </tr></thead>
+          <tbody id="orders-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ════ PAGE: MENU & INVENTORY ════ -->
+    <div id="page-menu" class="admin-page">
+      <div class="table-header" style="background:var(--surface);border-radius:var(--radius);padding:16px;margin-bottom:16px;border:1px solid var(--border)">
+        <span class="table-title">Productos del Menú</span>
+        <div class="table-controls" style="flex-wrap:wrap;gap:8px">
+          <input class="search-input" id="menu-search" placeholder="Buscar producto..." oninput="renderMenuGrid()" />
+          <select class="filter-select" id="menu-cat-filter" onchange="renderMenuGrid()">
+            <option value="all">Todas las categorías</option>
+          </select>
+          <button class="btn-admin primary" onclick="openAddProduct()">+ Nuevo Producto</button>
+          <button class="btn-table" onclick="resetDailySoldCounts()">🔄 Reiniciar día</button>
+        </div>
+      </div>
+      <div id="menu-products-grid" class="menu-grid"></div>
+    </div>
+
+    <!-- ════ PAGE: COUPONS ════ -->
+    <div id="page-coupons" class="admin-page">
+      <div class="table-header" style="background:var(--surface);border-radius:var(--radius);padding:16px;margin-bottom:16px;border:1px solid var(--border)">
+        <span class="table-title">🎟️ Cupones de Descuento</span>
+        <div class="table-controls">
+          <button class="btn-admin primary" onclick="openAddCoupon()">+ Nuevo Cupón</button>
+        </div>
+      </div>
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>Código</th><th>Descuento (%)</th><th>Compra Mínima</th><th>Estado</th><th>Acciones</th>
+          </tr></thead>
+          <tbody id="coupons-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ════ PAGE: FINANCE ════ -->
+    <div id="page-finance" class="admin-page">
+      <div class="chart-card" style="margin-bottom:20px">
+        <div class="chart-title">📊 Ingresos vs Gastos (6 meses)</div>
+        <div style="height:260px"><canvas id="chart-finance"></canvas></div>
+      </div>
+      <div id="finance-content"></div>
+    </div>
+
+    <!-- ════ PAGE: USERS ════ -->
+    <div id="page-users" class="admin-page">
+      <div class="data-table-wrap">
+        <div class="table-header">
+          <span class="table-title">Clientes Registrados</span>
+          <input class="search-input" id="users-search" placeholder="Buscar usuario..." oninput="renderUsersTable()" />
+        </div>
+        <table class="data-table">
+          <thead><tr>
+            <th>Nombre</th><th>Email</th><th>Teléfono</th><th>Nivel</th>
+            <th>Puntos</th><th>Pedidos</th><th>Gastado</th><th>Estado</th><th>Acciones</th>
+          </tr></thead>
+          <tbody id="users-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ════ PAGE: REVIEWS ════ -->
+    <div id="page-reviews" class="admin-page">
+      <div class="data-table-wrap">
+        <div class="table-header">
+          <span class="table-title">Reseñas de Clientes</span>
+          <div style="font-size:16px; font-weight:700; color:#FFB347;" id="reviews-avg-display">Promedio: ⭐ --</div>
+        </div>
+        <table class="data-table">
+          <thead><tr>
+            <th>Pedido</th><th>Cliente</th><th>Calificación</th><th>Comentario</th><th>Fecha</th>
+          </tr></thead>
+          <tbody id="reviews-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ════ PAGE: KITCHEN (NOW TABLES OVERVIEW) ════ -->
+    <div id="page-kitchen" class="admin-page">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <span class="table-title">Gestión de Mesas en Sala</span>
+        <div style="font-size:14px; color:#aaa;" id="kitchen-stats">Cargando mesas...</div>
+      </div>
+      <div id="kitchen-grid" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:16px; padding-bottom:40px;">
+        <!-- Table cards injected by JS -->
+      </div>
+    </div>
+
+    <!-- ════ PAGE: SUPPORT ════ -->
+    <div id="page-support" class="admin-page">
+      <div style="display:flex; height: calc(100vh - 160px); background:var(--surface); border:1px solid var(--border); border-radius:16px; overflow:hidden;">
+        <!-- Left Side: Users List -->
+        <div style="width:280px; border-right:1px solid var(--border); display:flex; flex-direction:column;">
+          <div style="padding:14px; border-bottom:1px solid var(--border); font-weight:700; font-size:14px; color:#fff;">Conversaciones</div>
+          <div id="support-users-list" style="flex:1; overflow-y:auto; display:flex; flex-direction:column;">
+            <!-- Active chats injected here -->
+          </div>
+        </div>
+        <!-- Right Side: Chat Window -->
+        <div id="support-chat-window" style="flex:1; display:flex; flex-direction:column; background:#111;">
+          <div style="padding:14px; border-bottom:1px solid var(--border); font-weight:700; color:#fff; display:flex; align-items:center; gap:8px;">
+            <span id="support-active-user-name">Selecciona un chat</span>
+          </div>
+          <div id="support-chat-messages" style="flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:10px;">
+            <div style="color:#666; text-align:center; margin-top:100px;">Selecciona una conversación a la izquierda para empezar a chatear.</div>
+          </div>
+          <div style="padding:12px; border-top:1px solid var(--border); background:var(--surface); display:flex; gap:8px; align-items:center;">
+            <input id="support-admin-input" type="text" placeholder="Escribe una respuesta..." disabled onkeydown="if(event.key==='Enter') sendAdminSupportMessage()" style="flex:1; background:#222; border:1px solid #333; border-radius:8px; padding:8px 12px; color:#fff; font-family:var(--font); outline:none;" />
+            <button id="support-admin-send-btn" onclick="sendAdminSupportMessage()" disabled style="background:var(--primary); color:#fff; border:none; padding:8px 16px; border-radius:8px; font-weight:700; cursor:pointer;">Responder</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ PAGE: POS ════ -->
+    <div id="page-pos" class="admin-page">
+      <div id="pos-content"></div>
+    </div>
+
+    <!-- ════ PAGE: CUSTOMIZE ════ -->
+    <div id="page-customize" class="admin-page">
+      <div id="customize-content"></div>
+    </div>
+
+    <!-- ════ PAGE: SETTINGS ════ -->
+    <div id="page-settings" class="admin-page">
+      <div id="settings-content"></div>
+    </div>
+
+  </main>
+</div><!-- /#admin-layout -->
+
+<!-- ═══════════ MODALS ═══════════ -->
+
+<!-- Generic admin modal -->
+<div id="admin-modal" class="admin-modal-overlay">
+  <div class="admin-modal">
+    <div id="admin-modal-content"></div>
+  </div>
+</div>
+
+<!-- Product form modal -->
+<div id="product-modal" class="admin-modal-overlay">
+  <div class="admin-modal">
+    <h3 id="product-form-title">Producto</h3>
+    <form id="product-form" onsubmit="event.preventDefault();saveProduct()">
+      <div class="form-row">
+        <div class="form-field"><label>Nombre *</label><input id="pf-name" placeholder="Ej: Classic Burger" required /></div>
+        <div class="form-field"><label>Categoría *</label>
+          <input id="pf-cat" placeholder="Hamburguesas / Bebidas / Snacks" required />
+        </div>
+      </div>
+      <div class="form-field"><label>Descripción *</label><textarea id="pf-desc" placeholder="Descripción del producto..." required></textarea></div>
+      <div class="form-row">
+        <div class="form-field"><label>Precio ($) *</label><input id="pf-price" type="number" step="0.01" min="0" required /></div>
+        <div class="form-field"><label>Costo ($)</label><input id="pf-cost" type="number" step="0.01" min="0" /></div>
+      </div>
+      <div class="form-row">
+        <div class="form-field"><label>Emoji</label><input id="pf-emoji" placeholder="🍔" maxlength="8" /></div>
+        <div class="form-field"><label>Calorías</label><input id="pf-calories" type="number" min="0" /></div>
+      </div>
+      <div class="form-row">
+        <div class="form-field"><label>Stock inicial (0 = ilimitado)</label><input id="pf-stock" type="number" min="0" value="0" /></div>
+        <div class="form-field" style="display:flex;align-items:center;gap:10px;padding-top:24px">
+          <label><input id="pf-popular" type="checkbox"> Popular / Destacado</label>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="submit" class="btn-admin primary">💾 Guardar</button>
+        <button type="button" class="btn-admin secondary" onclick="closeAdminModal()">Cancelar</button>
+        <button type="button" class="btn-admin danger" onclick="_editingProduct && deleteProduct(_editingProduct.id);closeAdminModal()">🗑️ Eliminar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Coupon form modal -->
+<div id="coupon-modal" class="admin-modal-overlay">
+  <div class="admin-modal">
+    <h3 id="coupon-form-title">🎟️ Cupón de Descuento</h3>
+    <form id="coupon-form" onsubmit="event.preventDefault();saveCoupon()">
+      <div class="form-row">
+        <div class="form-field"><label>Código del Cupón *</label><input id="cf-code" placeholder="Ej: PROMO20" required style="text-transform:uppercase;" /></div>
+        <div class="form-field"><label>Descuento (%) *</label><input id="cf-discount" type="number" min="1" max="100" required /></div>
+      </div>
+      <div class="form-row">
+        <div class="form-field"><label>Compra Mínima ($)</label><input id="cf-min-spend" type="number" step="0.01" min="0" value="0" /></div>
+        <div class="form-field" style="display:flex;align-items:center;gap:10px;padding-top:24px">
+          <label><input id="cf-active" type="checkbox" checked> Activo</label>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="submit" class="btn-admin primary">💾 Guardar</button>
+        <button type="button" class="btn-admin secondary" onclick="closeAdminModal()">Cancelar</button>
+        <button type="button" class="btn-admin danger" onclick="_editingCoupon && deleteCoupon(_editingCoupon.id);closeAdminModal()">🗑️ Eliminar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div id="admin-toast-container" style="position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px"></div>
+
+<!-- ═══════════ STYLES (inline toast) ═══════════ -->
+<style>
+.admin-toast {
+  background: var(--surface); border-radius: 10px; padding: 12px 18px;
+  font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.4);
+  transform: translateX(100%); opacity: 0; transition: all .3s;
+  border-left: 4px solid var(--success); color: var(--text); min-width: 220px;
+}
+.admin-toast.show { transform: translateX(0); opacity: 1; }
+.admin-toast.toast-error { border-left-color: var(--danger); }
+.admin-toast.toast-warning { border-left-color: var(--warning); }
+.admin-toast.toast-success { border-left-color: var(--success); }
+.hidden { display: none !important; }
+
+/* Modals styling */
+.admin-modal-overlay {
+  position: fixed;
+  top: 0; left: 0; width: 100vw; height: 100vh;
+  z-index: 2000;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(4px);
+  opacity: 0; pointer-events: none;
+  transition: all 0.3s;
+}
+.admin-modal-overlay.open {
+  opacity: 1; pointer-events: auto;
+}
+.admin-modal-overlay .admin-modal {
+  position: relative;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 20px;
+  width: 95%; max-width: 540px;
+  padding: 24px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+  color: #fff;
+  transform: translateY(20px);
+  transition: all 0.3s;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.admin-modal-overlay.open .admin-modal {
+  transform: translateY(0);
+}
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.form-field label {
+  font-size: 12px; font-weight: 600; color: #94a3b8;
+}
+.form-field input, .form-field select, .form-field textarea {
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: #fff;
+  font-family: inherit;
+  outline: none;
+}
+.form-field textarea {
+  resize: vertical;
+}
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+</style>
+
+<!-- ═══════════ SCRIPTS ═══════════ -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/db.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/payments.js"></script>
+<script src="js/data.js"></script>
+<script src="js/firestore-sync.js"></script>
+<script src="js/admin.js"></script>
+<script>
+  // Check if tenant is suspended
+  (function checkTenantStatus() {
+    const tenantRecord = DB.findOne('tenants', { id: window.ACTIVE_TENANT });
+    if (tenantRecord && tenantRecord.status === 'suspended') {
+      document.body.innerHTML = `
+        <div style="background:#0a0a0a; color:#f0f0f0; font-family:'Outfit',sans-serif; display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh; padding:20px; text-align:center; box-sizing:border-box;">
+          <span style="font-size:64px; margin-bottom:20px;">⚠️</span>
+          <h1 style="font-weight:900; margin:0 0 10px; font-size:24px;">Panel de Control Suspendido</h1>
+          <p style="color:#999; max-width:400px; line-height:1.5; font-size:14px; margin:0 0 20px;">
+            El panel administrativo de <strong>${tenantRecord.name}</strong> está inactivo debido a que su suscripción SaaS se encuentra suspendida.
+          </p>
+          <div style="font-size:11px; color:#555;">Por favor ponte en contacto con el administrador de la plataforma principal.</div>
+        </div>
+      `;
+      throw new Error('[SaaS] Tenant suspended. Halting execution.');
+    }
+  })();
+
+  // Set date in topbar
+  document.getElementById('admin-date').textContent = new Date().toLocaleDateString('es-VE', {
+    weekday: 'long', day: 'numeric', month: 'long'
+  });
+
+  function exportOrders() {
+    const orders = DB.all('orders').sort((a,b) => b.createdAt - a.createdAt);
+    const csv = ['ID,Cliente,Teléfono,Total,Método,Estado Pago,Estado,Fecha',
+      ...orders.map(o =>
+        `"${o.id}","${o.userName||''}","${o.userPhone||''}","${o.total}","${o.paymentMethod}","${o.paymentStatus}","${o.status}","${new Date(o.createdAt).toLocaleDateString('es-VE')}"`
+      )].join('\n');
+    
+    // Prepended UTF-8 BOM so Excel opens accents correctly
+    const b = new Blob([new Uint8Array([0xEF, 0xBB, 0xBF]), csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(b);
+    a.download = `pedidos_${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+  }
+  // Firestore real-time sync: listen for new orders from waiter app
+  (async function initFirestoreAdmin() {
+    const ready = await FirestoreSync.init();
+    if (!ready) return;
+    FirestoreSync.listenOrders(() => {
+      updatePendingBadge();
+      if (typeof _currentPage !== 'undefined') {
+        if (_currentPage === 'dashboard') renderDashboard();
+        if (_currentPage === 'orders')    renderOrdersTable();
+        if (_currentPage === 'kitchen')   renderKitchenGrid();
+      }
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuickBite – Pantalla de Cocina (KDS)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #FF416C;
+      --primary-dark: #d63058;
+      --secondary: #FF4B2B;
+      --bg: #090909;
+      --bg2: #121212;
+      --surface: #1a1a1a;
+      --border: #2c2c2c;
+      --text: #f0f0f0;
+      --text2: #aaa;
+      --success: #38ef7d;
+      --info: #4fc3f7;
+      --font: 'Outfit', sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      padding: 24px;
+      overflow-x: hidden;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .stats {
+      font-size: 16px;
+      color: var(--text2);
+      background: var(--bg2);
+      padding: 8px 16px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+    }
+
+    .kitchen-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .ticket-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      transition: all 0.3s;
+    }
+
+    .ticket-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .ticket-id {
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 12px;
+      text-transform: uppercase;
+    }
+
+    .badge-delivery { background: rgba(255,179,71,0.15); color: #FFB347; }
+    .badge-pickup { background: rgba(56,239,125,0.15); color: #38ef7d; }
+    .badge-dinein { background: rgba(0,176,155,0.15); color: #00b09b; }
+
+    .overdue-ticket {
+      border-color: #FF416C !important;
+      box-shadow: 0 0 15px rgba(255, 65, 108, 0.4) !important;
+      animation: pulse-border 2s infinite alternate;
+    }
+    @keyframes pulse-border {
+      0% { box-shadow: 0 0 5px rgba(255, 65, 108, 0.2); }
+      100% { box-shadow: 0 0 20px rgba(255, 65, 108, 0.6); }
+    }
+    @keyframes blinker {
+      50% { opacity: 0; }
+    }
+
+    .ticket-meta {
+      font-size: 13px;
+      color: var(--text2);
+      line-height: 1.5;
+    }
+
+    .ticket-items {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 8px 0;
+    }
+
+    .ticket-item {
+      font-size: 14px;
+      color: #fff;
+    }
+
+    .item-qty {
+      font-weight: 800;
+      color: var(--primary);
+      margin-right: 6px;
+    }
+
+    .item-modifiers {
+      font-size: 11px;
+      color: #FFB347;
+      margin-left: 18px;
+      margin-top: 2px;
+      font-style: italic;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      border: none;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    button:active { opacity: 0.8; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff;
+      flex: 1;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #111;
+      flex: 1;
+    }
+
+    .btn-info {
+      background: var(--info);
+      color: #111;
+      flex: 1;
+    }
+
+    .btn-print {
+      background: var(--bg2);
+      color: #fff;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+    }
+
+    /* Status classes */
+    .status-preparing { border-color: var(--primary); background: rgba(255, 65, 108, 0.03); }
+    .status-on_way { border-color: var(--info); background: rgba(79, 195, 247, 0.03); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🍳 Cocina BOCADOS BURGUERS</h1>
+    <div class="stats" id="stats-counter">0 comandas activas</div>
+  </header>
+
+  <main class="kitchen-grid" id="kitchen-grid">
+    <!-- Tickets injected dynamically -->
+  </main>
+
+  <script src="js/firebase-config.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/firestore-sync.js"></script>
+  <script>
+    // Audio alert using Web Audio API
+    function playAlertSound() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
+        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.15); // A5
+        
+        gain.gain.setValueAtTime(0.3, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+        
+        osc.start();
+        osc.stop(ctx.currentTime + 0.4);
+      } catch (err) {
+        console.warn('Audio contextual blocked by browser security policy:', err);
+      }
+    }
+
+    function timeAgo(ts) {
+      const diff = (Date.now() - ts) / 1000;
+      if (diff < 60) return 'Ahora';
+      if (diff < 3600) return `${Math.floor(diff/60)} min`;
+      if (diff < 86400) return `${Math.floor(diff/3600)} h`;
+      return `${Math.floor(diff/86400)} d`;
+    }
+
+    let previousActiveCount = 0;
+
+    function orderTypeBadge(o) {
+      if (o.orderType === 'delivery') return 'badge-delivery';
+      if (o.orderType === 'dine_in')  return 'badge-dinein';
+      return 'badge-pickup';
+    }
+
+    function orderTypeLabel(o) {
+      if (o.orderType === 'delivery') return '🛵 Delivery';
+      if (o.orderType === 'dine_in')  return `🍽️ Mesa ${o.tableNumber || '?'}`;
+      return '🏪 Pick-up';
+    }
+
+    function getItemModText(i) {
+      // Support both old (modifierText string) and new (modifiers array) format
+      if (i.modifiers && i.modifiers.length) return i.modifiers.join(' · ');
+      if (i.modifierText) return i.modifierText;
+      return '';
+    }
+
+    function renderKitchen() {
+      const grid = document.getElementById('kitchen-grid');
+      const counter = document.getElementById('stats-counter');
+      if (!grid) return;
+
+      const orders = DB.all('orders')
+        .filter(o => o.status === 'pending' || o.status === 'preparing' || o.status === 'on_way')
+        .sort((a, b) => a.createdAt - b.createdAt);
+
+      counter.textContent = `${orders.length} comandas activas`;
+
+      if (orders.length > previousActiveCount) {
+        const hasNewPending = orders.some(o => o.status === 'pending');
+        if (hasNewPending) playAlertSound();
+      }
+      previousActiveCount = orders.length;
+
+      if (!orders.length) {
+        grid.innerHTML = `
+          <div style="grid-column:1/-1; text-align:center; padding:80px; color:#555;">
+            <div style="font-size:72px; margin-bottom:16px;">🍳</div>
+            <h2>¡Todo listo por aquí!</h2>
+            <p style="margin-top:8px;">No hay pedidos pendientes en la cocina.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = orders.map(o => {
+        let cardClass = '';
+        if (o.status === 'preparing') cardClass = ' status-preparing';
+        else if (o.status === 'on_way') cardClass = ' status-on_way';
+
+        const isOverdue = o.status === 'preparing' && (Date.now() - o.createdAt) > 90 * 1000;
+        if (isOverdue) cardClass += ' overdue-ticket';
+
+        const nextStatus = o.orderType === 'delivery' ? 'on_way' : 'delivered';
+
+        return `
+          <div class="ticket-card${cardClass}">
+            <div class="ticket-header">
+              <span class="ticket-id">#${o.id}</span>
+              ${isOverdue ? `<span class="badge" style="background:rgba(255,65,108,0.2);color:#FF416C;border:1px solid #FF416C;animation:blinker 1.5s linear infinite;font-size:10px;">⚠️ RETRASADO</span>` : ''}
+              <span class="badge ${orderTypeBadge(o)}">${orderTypeLabel(o)}</span>
+            </div>
+
+            <div class="ticket-meta">
+              ⏱️ <strong>${timeAgo(o.createdAt)}</strong><br>
+              👤 ${o.userName}${o.userPhone ? ` (${o.userPhone})` : ''}
+              ${o.scheduledTime ? `<div style="margin-top:8px;padding:6px 10px;background:rgba(255,179,71,0.15);border:1.5px solid #FFB347;border-radius:10px;color:#FFB347;font-size:12px;font-weight:800;">🕒 ${o.scheduledTime}</div>` : ''}
+            </div>
+
+            <hr class="divider">
+
+            <div class="ticket-items">
+              ${(o.items || []).map(i => {
+                const mods = getItemModText(i);
+                const notes = i.notes ? `<div class="item-modifiers">📝 ${i.notes}</div>` : '';
+                return `
+                  <div class="ticket-item">
+                    <span class="item-qty">${i.qty}x</span><strong>${i.name}</strong>
+                    ${mods ? `<div class="item-modifiers">▸ ${mods}</div>` : ''}
+                    ${notes}
+                  </div>`;
+              }).join('')}
+            </div>
+
+            <hr class="divider">
+
+            <div class="actions">
+              ${o.status === 'pending' ? `
+                <button class="btn-primary" onclick="updateStatus('${o.id}', 'preparing')">🍳 Preparar</button>
+              ` : ''}
+              ${o.status === 'preparing' ? `
+                <button class="btn-success" onclick="updateStatus('${o.id}', '${nextStatus}')">📦 Listo</button>
+              ` : ''}
+              ${o.status === 'on_way' ? `
+                <button class="btn-info" onclick="updateStatus('${o.id}', 'delivered')">✅ Entregado</button>
+              ` : ''}
+              <button class="btn-print" onclick="printReceipt('${o.id}')">🖨️</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function updateStatus(orderId, status) {
+      DB.update('orders', orderId, { status });
+      // Sync status change to Firestore
+      if (typeof FirestoreSync !== 'undefined' && FirestoreSync.isReady()) {
+        FirestoreSync.updateOrder(orderId, { status, _syncedAt: Date.now() });
+      }
+      renderKitchen();
+    }
+
+    function printReceipt(orderId) {
+      const o = DB.byId('orders', orderId);
+      if (!o) return;
+
+      const w = window.open('', '_blank', 'width=350,height=600');
+      if (!w) return;
+
+      const itemsHtml = (o.items || []).map(i => {
+        const mods = (i.modifiers && i.modifiers.length) ? i.modifiers.join(', ') : (i.modifierText || '');
+        return `
+        <tr>
+          <td style="padding:4px 0; font-size:12px;">${i.qty}x ${i.name}</td>
+          <td style="text-align:right; font-size:12px;">$${(i.price*i.qty).toFixed(2)}</td>
+        </tr>
+        ${mods ? `<tr><td colspan="2" style="font-size:10px; color:#555; padding-left:10px; font-style:italic;">▸ ${mods}</td></tr>` : ''}
+        ${i.notes ? `<tr><td colspan="2" style="font-size:10px; color:#555; padding-left:10px; font-style:italic;">📝 ${i.notes}</td></tr>` : ''}`;
+      }).join('');
+      `).join('');
+
+      w.document.write(`
+        <html>
+        <head>
+          <title>Ticket #${o.id}</title>
+          <style>
+            @media print { body { margin: 0; } }
+            body { font-family: 'Courier New', monospace; width: 280px; padding: 10px; color: #000; background: #fff; }
+            .center { text-align: center; }
+            .separator { border-top: 1px dashed #000; margin: 8px 0; }
+            .bold { font-weight: bold; }
+            table { width: 100%; border-collapse: collapse; }
+          </style>
+        </head>
+        <body onload="window.print(); window.close();">
+          <div class="center">
+            <h3 style="margin:4px 0;">🍔 BOCADOS BURGUERS 🍔</h3>
+            <span style="font-size:10px;">Ticket de Comanda</span>
+          </div>
+          <div class="separator"></div>
+          <div style="font-size:11px;">
+            <span class="bold">Pedido:</span> #${o.id}<br>
+            <span class="bold">Fecha:</span> ${new Date(o.createdAt).toLocaleString('es-VE')}<br>
+            <span class="bold">Tipo:</span> ${o.orderType === 'delivery' ? 'DELIVERY' : o.orderType === 'dine_in' ? `SALÓN – Mesa ${o.tableNumber}` : 'PICK-UP'}<br>
+            <span class="bold">Cliente:</span> ${o.userName}<br>
+            <span class="bold">Tlf:</span> ${o.userPhone || '-'}<br>
+            ${o.deliveryAddress ? '<span class="bold">Dirección:</span> ' + o.deliveryAddress.address + '<br>' : ''}
+          </div>
+          <div class="separator"></div>
+          <table>
+            ${itemsHtml}
+          </table>
+          <div class="separator"></div>
+          <div style="font-size:12px; text-align:right;">
+            Subtotal: $${o.subtotal.toFixed(2)}<br>
+            ${o.deliveryFee > 0 ? `Delivery: $${o.deliveryFee.toFixed(2)}<br>` : ''}
+            ${o.discount > 0 ? `Descuento: -$${o.discount.toFixed(2)}<br>` : ''}
+            <span class="bold">Total: $${o.total.toFixed(2)}</span>
+          </div>
+          <div class="separator"></div>
+          <div class="center" style="font-size:10px;">
+            ¡Gracias por su preferencia!
+          </div>
+        </body>
+        </html>
+      `);
+      w.document.close();
+    }
+
+    // Auto-update clock interval
+    setInterval(renderKitchen, 5000);
+
+    // Initial render
+    renderKitchen();
+
+    // BroadcastChannel (same device sync)
+    try {
+      const ch = new BroadcastChannel('qb_sync');
+      ch.onmessage = (e) => {
+        if (e.data?.col === 'orders') renderKitchen();
+      };
+    } catch {}
+
+    // Firestore real-time listener (cross-device)
+    FirestoreSync.init().then(ready => {
+      if (!ready) return;
+      FirestoreSync.listenOrders(orders => {
+        renderKitchen();
+      }, { statuses: ['pending', 'preparing', 'on_way'] });
+    });
+  </script>
+</body>
+</html>

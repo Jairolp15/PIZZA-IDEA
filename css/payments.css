@@ -1,0 +1,124 @@
+/* ═══════════════════════════════════════════════
+   QuickBite – Payment Styles
+   Pago Móvil · Transferencia · Efectivo
+   ═══════════════════════════════════════════════ */
+
+/* ── PAYMENT SHEET ── */
+.payment-sheet {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: var(--bg2); border-radius: 28px 28px 0 0;
+  padding: 20px; max-height: 92vh; overflow-y: auto;
+  animation: slideUp .3s cubic-bezier(.34,1.56,.64,1);
+}
+.payment-sheet h3 { font-size: 20px; font-weight: 800; margin-bottom: 12px; text-align: center; }
+.payment-total {
+  background: rgba(255,65,108,.1); border: 1px solid var(--primary);
+  border-radius: 12px; padding: 12px; text-align: center;
+  font-size: 15px; margin-bottom: 16px; color: var(--text);
+}
+.payment-total strong { font-size: 22px; color: var(--primary); display: block; margin-top: 4px; }
+
+/* ── PAYMENT TABS ── */
+.payment-tabs {
+  display: flex; gap: 6px; margin-bottom: 16px;
+  overflow-x: auto; padding-bottom: 4px;
+}
+.payment-tabs::-webkit-scrollbar { display: none; }
+.pay-tab {
+  white-space: nowrap; flex: 1; padding: 10px 8px;
+  background: var(--surface2); border: 1.5px solid transparent;
+  border-radius: 12px; color: var(--text2);
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  font-family: var(--font); transition: all .2s;
+}
+.pay-tab.active { border-color: var(--primary); color: var(--primary); background: rgba(255,65,108,.08); }
+
+/* ── PAY CONTENT ── */
+.pay-content { display: none; }
+.pay-content.active { display: block; }
+
+/* ── BIZ INFO BOX ── */
+.biz-info-box {
+  background: linear-gradient(135deg, rgba(255,65,108,.08), rgba(255,75,43,.05));
+  border: 1px solid rgba(255,65,108,.25); border-radius: 14px;
+  padding: 14px; margin-bottom: 16px;
+}
+.biz-info-box > p { font-size: 13px; color: var(--text2); margin-bottom: 10px; }
+.biz-detail {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.06);
+  font-size: 13px;
+}
+.biz-detail:last-child { border-bottom: none; }
+.biz-detail span { color: var(--text2); }
+.biz-detail strong { color: var(--text); font-size: 14px; text-align: right; max-width: 55%; word-break: break-all; }
+
+/* ── PAY FORM ── */
+.pay-form { display: flex; flex-direction: column; gap: 12px; }
+.pay-form label { font-size: 12px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: .5px; }
+.pay-form input, .pay-form select {
+  width: 100%; background: var(--surface2); border: 1.5px solid var(--border2);
+  border-radius: 12px; padding: 12px 14px; color: var(--text);
+  font-size: 14px; font-family: var(--font); outline: none; transition: border-color .2s;
+}
+.pay-form input:focus, .pay-form select:focus { border-color: var(--primary); }
+.pay-form select option { background: var(--bg2); }
+
+/* ── EFECTIVO ── */
+.efectivo-info {
+  background: rgba(56,239,125,.06); border: 1px solid rgba(56,239,125,.2);
+  border-radius: 14px; padding: 14px; margin-bottom: 16px;
+  font-size: 13px; color: var(--text2); line-height: 1.6;
+}
+.denomination-grid {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
+}
+.denom-btn {
+  padding: 10px 18px; border-radius: 10px;
+  background: var(--surface2); border: 1.5px solid var(--border2);
+  color: var(--text); font-size: 15px; font-weight: 700;
+  cursor: pointer; font-family: var(--font); transition: all .2s;
+}
+.denom-btn.active { background: rgba(56,239,125,.1); border-color: var(--success); color: var(--success); }
+.denom-note { font-size: 13px; color: var(--success); text-align: center; min-height: 20px; }
+
+/* ── STATUS BADGES ── */
+.status-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 700;
+}
+.status-pending { background: rgba(255,179,71,.15); color: var(--warning); }
+.status-approved { background: rgba(56,239,125,.15); color: var(--success); }
+.status-rejected { background: rgba(255,65,108,.15); color: var(--danger); }
+
+/* ── UPLOAD RECEIPT ── */
+.receipt-upload-btn {
+  width: 100%; background: var(--surface2); border: 2px dashed var(--border2);
+  border-radius: 12px; padding: 16px; text-align: center;
+  color: var(--text2); font-size: 13px; cursor: pointer;
+  transition: border-color .2s;
+}
+.receipt-upload-btn:hover { border-color: var(--primary); color: var(--primary); }
+.receipt-preview { width: 100%; border-radius: 12px; margin-top: 8px; max-height: 150px; object-fit: cover; }
+
+/* ── VERIFICATION STATUS ── */
+.payment-verify-section { padding: 16px; }
+.verify-card {
+  background: var(--surface); border-radius: 14px; padding: 14px;
+  margin-bottom: 10px; border: 1px solid var(--border);
+}
+.verify-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.verify-method { font-size: 13px; font-weight: 600; }
+.verify-ref { font-size: 12px; color: var(--text2); }
+.verify-amount { font-size: 16px; font-weight: 800; color: var(--primary); }
+.verify-actions { display: flex; gap: 8px; margin-top: 10px; }
+.btn-approve {
+  flex: 1; background: rgba(56,239,125,.15); border: 1.5px solid var(--success);
+  color: var(--success); border-radius: 10px; padding: 8px;
+  font-size: 13px; font-weight: 700; cursor: pointer; font-family: var(--font);
+}
+.btn-reject {
+  flex: 1; background: rgba(255,65,108,.1); border: 1.5px solid var(--danger);
+  color: var(--danger); border-radius: 10px; padding: 8px;
+  font-size: 13px; font-weight: 700; cursor: pointer; font-family: var(--font);
+}

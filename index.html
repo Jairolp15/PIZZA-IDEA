@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>QuickBite – Fast Food Delivery</title>
+  <meta name="description" content="Pide tu comida favorita en minutos. Delivery o Pick-up, con rastreo en tiempo real." />
+  <meta name="theme-color" content="#FF416C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="QuickBite" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/payments.css" />
+  <link rel="stylesheet" href="css/improvements.css" />
+  <!-- Google Sign In -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+
+<!-- ═══════════ SPLASH ═══════════ -->
+<div id="splash-screen" class="splash">
+  <div class="splash-content">
+    <div class="splash-logo">
+      <span id="splash-brand-logo" class="logo-icon">⚡</span>
+      <span id="splash-brand-name" class="logo-text">QuickBite</span>
+    </div>
+    <p id="splash-brand-slogan" class="splash-tagline">El sabor que amas, cuando quieras</p>
+    <div class="splash-loader"><div class="loader-bar"></div></div>
+  </div>
+</div>
+
+<!-- ═══════════ APP SHELL ═══════════ -->
+<div id="app" class="hidden">
+
+  <!-- ── HEADER ── -->
+  <header class="app-header">
+    <div class="header-left">
+      <div id="header-brand-logo" class="logo-mark">⚡</div>
+      <div>
+        <div id="header-greeting" class="header-greeting">¡Bienvenido! 👋</div>
+        <div class="header-location">📍 Ciudad Ojeda, Zulia</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div id="header-auth-btns" class="header-auth-btns">
+        <button class="btn-auth-sm" onclick="showScreen('screen-auth')">Entrar</button>
+      </div>
+      <div id="header-avatar" class="header-avatar hidden"></div>
+      <button class="cart-header-btn" onclick="showScreen('screen-cart')">
+        🛒<span class="cart-badge" id="cart-badge-header" style="display:none">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ── PWA INSTALL BANNER ── -->
+  <div class="pwa-banner hidden" id="pwa-banner">
+    <span>📲 Instala QuickBite como app</span>
+    <button id="pwa-install-btn" class="btn-primary-sm hidden">Instalar</button>
+    <button onclick="this.closest('.pwa-banner').classList.add('hidden')">✕</button>
+  </div>
+
+  <!-- ── CLOSED BANNER ── -->
+  <div id="closed-banner" class="closed-banner" style="display:none">
+    🔴 Estamos cerrados por ahora · Abrimos a las <span id="open-hours">11:00 AM</span>
+  </div>
+
+  <!-- ════════════════════════════════════════ -->
+  <!--   SCREEN: HOME                          -->
+  <!-- ════════════════════════════════════════ -->
+  <div id="screen-home" class="screen active">
+    <!-- Search Bar -->
+    <section class="section-wrap">
+      <div class="search-wrapper" style="position:relative; margin-bottom: 16px;">
+        <input id="menu-search" type="text" placeholder="🔍 Busca tu favorito..." style="width:100%; background:#222; border:1px solid #333; border-radius:12px; padding:12px 16px; color:#fff; font-family:'Outfit',sans-serif; outline:none;" />
+        <div id="search-dropdown" class="search-dropdown" style="display:none; position:absolute; top:50px; left:0; width:100%; background:#1a1a1a; border:1px solid #222; border-radius:12px; z-index:999; max-height:280px; overflow-y:auto; box-shadow:0 8px 30px rgba(0,0,0,0.5);"></div>
+      </div>
+    </section>
+
+    <!-- Carousel -->
+    <section class="carousel-section">
+      <div class="carousel-track" id="carousel-track"></div>
+      <div class="carousel-dots" id="carousel-dots"></div>
+    </section>
+
+    <!-- Flash Deals -->
+    <section class="section-wrap" id="flash-deals-section">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2 class="section-title" style="margin:0;">⚡ Ofertas Flash</h2>
+        <div class="flash-timer" style="display:flex; gap:4px; font-weight:700; color:#FF416C;">
+          <span class="flash-num">00</span>:
+          <span class="flash-num">00</span>:
+          <span class="flash-num">00</span>
+        </div>
+      </div>
+      <div class="flash-deals-row" id="flash-deals-row" style="display:flex; gap:16px; overflow-x:auto; padding-bottom:8px;"></div>
+    </section>
+
+    <!-- Interactive Menu Banner -->
+    <section class="section-wrap" style="margin-top:8px; margin-bottom:8px;">
+      <div onclick="showScreen('screen-menu')" style="background:linear-gradient(135deg, rgba(255,65,108,0.15), rgba(255,75,43,0.15)); border:1px dashed #FF416C; border-radius:18px; padding:20px; text-align:center; cursor:pointer; transition:all 0.3s; box-shadow:0 8px 32px rgba(0,0,0,0.2);">
+        <span style="font-size:36px; display:block; margin-bottom:8px; filter:drop-shadow(0 4px 8px rgba(0,0,0,0.3));">🍔</span>
+        <h3 id="menu-banner-title" style="margin:0; font-size:16px; color:#fff; font-weight:700;">¡Explora Todo Nuestro Menú!</h3>
+        <p id="menu-banner-sub" style="margin:4px 0 0; font-size:12px; color:#aaa;">Pide a delivery o retira en sucursal en minutos</p>
+      </div>
+    </section>
+
+    <!-- Featured -->
+    <section class="section-wrap">
+      <h2 class="section-title">🔥 Más Populares</h2>
+      <div class="featured-grid" id="featured-grid"></div>
+    </section>
+
+    <!-- Favorites -->
+    <section class="section-wrap">
+      <h2 class="section-title">❤️ Mis Favoritos</h2>
+      <div id="favorites-grid" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap:16px;"></div>
+    </section>
+
+    <!-- Branches -->
+    <section class="section-wrap">
+      <h2 class="section-title">📍 Nuestras Sucursales</h2>
+      <div id="branches-list"></div>
+    </section>
+
+    <!-- Push notification -->
+    <div id="push-notification" class="push-notification"></div>
+  </div>
+
+  <!-- ════════════════════════════════════════ -->
+  <!--   SCREEN: MENU                          -->
+  <!-- ════════════════════════════════════════ -->
+  <div id="screen-menu" class="screen">
+    <div class="screen-header">
+      <h2>🍔 Nuestro Menú</h2>
+    </div>
+
+    <!-- Search Bar inside Menu -->
+    <section class="section-wrap" style="margin-bottom:12px;">
+      <div class="search-wrapper" style="position:relative;">
+        <input id="menu-search-page" type="text" placeholder="🔍 Busca platillos, bebidas..." style="width:100%; background:#222; border:1px solid #333; border-radius:12px; padding:12px 16px; color:#fff; font-family:'Outfit',sans-serif; outline:none;" />
+        <div id="search-dropdown-page" class="search-dropdown" style="display:none; position:absolute; top:50px; left:0; width:100%; background:#1a1a1a; border:1px solid #222; border-radius:12px; z-index:999; max-height:280px; overflow-y:auto; box-shadow:0 8px 30px rgba(0,0,0,0.5);"></div>
+      </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="section-wrap">
+      <h2 class="section-title">🍽️ Categorías</h2>
+      <div class="category-tabs" id="category-tabs"></div>
+    </section>
+
+    <!-- Products Grid -->
+    <section class="section-wrap" style="padding-bottom:100px;">
+      <div class="products-grid" id="products-grid"></div>
+      <div id="load-more-spinner" style="display:none; justify-content:center; padding:16px;">
+        <span class="spinner" style="border:3px solid rgba(255,255,255,0.1); border-top-color:#FF416C; border-radius:50%; width:24px; height:24px; animation:spin 1s linear infinite;"></span>
+      </div>
+    </section>
+  </div>
+
+  <!-- ════════════════════════════════════════ -->
+  <!--   SCREEN: CART                          -->
+  <!-- ════════════════════════════════════════ -->
+  <div id="screen-cart" class="screen">
+    <div class="screen-header">
+      <button class="back-btn" onclick="goBack()">‹</button>
+      <h2>🛒 Mi Carrito</h2>
+    </div>
+
+    <!-- Scrollable container -->
+    <div class="screen-content" style="flex: 1; overflow-y: auto; padding-bottom: 180px;">
+      <!-- Group Order Banner -->
+      <div class="section-wrap" id="group-cart-banner" style="display:none; background:rgba(79, 195, 247, 0.1); border:1px dashed var(--info); border-radius:12px; padding:12px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <strong style="color:var(--info); font-size:13px;">👥 Pedido Grupal Activo</strong>
+            <p id="group-cart-desc" style="font-size:11px; color:#aaa; margin-top:2px;">Unido al grupo de...</p>
+          </div>
+          <button onclick="leaveGroupCart()" style="background:none; border:none; color:var(--primary); font-size:12px; font-weight:700; cursor:pointer;">Salir</button>
+        </div>
+      </div>
+      
+      <!-- Group Order Start Button -->
+      <div class="section-wrap" id="group-cart-start-btn-wrap" style="margin-bottom:12px;">
+        <button onclick="startGroupCart()" style="width:100%; background:var(--bg2); border:1.5px dashed var(--border); border-radius:12px; padding:10px; color:#fff; font-size:13px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
+          <span>👥</span> Iniciar Pedido Grupal / Compartir Carrito
+        </button>
+      </div>
+
+      <!-- Order type selector -->
+      <div class="section-wrap">
+        <div id="order-type-display" class="order-type-selector"></div>
+      </div>
+
+      <!-- Delivery address -->
+      <div id="delivery-address-display" class="section-wrap addr-section"></div>
+
+      <!-- Calorie Tracker -->
+      <div class="section-wrap" id="cal-bar" style="background:#1a1a1a; border-radius:12px; padding:12px; margin-bottom:12px; border:1px solid #222;">
+        <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:600; color:#aaa; margin-bottom:6px;">
+          <span>🔥 Calorías Estimadas</span>
+          <span id="cal-total">0 kcal</span>
+        </div>
+        <div style="height:6px; background:#222; border-radius:3px; overflow:hidden; margin-bottom:6px;">
+          <div id="cal-fill" style="height:100%; width:0%; transition: width 0.3s;"></div>
+        </div>
+        <div id="cal-label-txt" style="font-size:11px; color:#666;">0% del requerimiento diario (2000 kcal)</div>
+      </div>
+
+      <!-- Cart items -->
+      <div class="section-wrap">
+        <div id="cart-items"></div>
+        <div id="cart-empty" class="empty-state" style="display:none">
+          <div style="font-size:64px">🛒</div>
+          <h3>Tu carrito está vacío</h3>
+          <p>¡Agrega algo delicioso!</p>
+          <button class="btn-primary" onclick="showScreen('screen-home')">Ver Menú</button>
+        </div>
+      </div>
+
+      <!-- Recommended slider (Cart Upsell) -->
+      <div class="section-wrap" id="cart-upsell-wrap" style="display:none; margin-bottom:16px;">
+        <h3 style="font-size:14px; margin-bottom:8px; font-weight:700; color:#fff;">🥤 ¿Acompañas tu orden?</h3>
+        <div id="cart-upsell-row" style="display:flex; gap:12px; overflow-x:auto; padding-bottom:8px;"></div>
+      </div>
+    </div>
+
+    <!-- Cart footer -->
+    <div id="cart-footer" class="cart-footer" style="position: absolute; bottom: 68px; left: 0; right: 0; background: #151515; border-top: 1px solid #222; z-index: 10; box-shadow: 0 -8px 24px rgba(0,0,0,0.6); padding: 16px;">
+      <!-- Coupon Code Section -->
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <input id="coupon-input" type="text" placeholder="🎫 Código de Cupón" style="flex:1; background:#222; border:1px solid #333; border-radius:10px; padding:8px 12px; color:#fff; font-size:13px; font-family:'Outfit',sans-serif; outline:none;" />
+        <button onclick="applyCouponCode()" style="background:var(--primary); border:none; border-radius:10px; padding:0 14px; color:#fff; font-size:12px; font-weight:700; cursor:pointer;">Aplicar</button>
+      </div>
+      <div id="cart-totals" class="cart-totals"></div>
+      <button class="btn-primary w-full" onclick="proceedToCheckout()">
+        ✅ Proceder al Pago
+      </button>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════ -->
+  <!--   SCREEN: ORDERS                        -->
+  <!-- ════════════════════════════════════════ -->
+  <div id="screen-orders" class="screen">
+    <div class="screen-header">
+      <h2>📋 Mis Pedidos</h2>
+    </div>
+    <div class="section-wrap" id="orders-list"></div>
+  </div>
+
+  <!-- ════════════════════════════════════════ -->
+  <!--   SCREEN: LOYALTY                       -->
+  <!-- ════════════════════════════════════════ -->
+  <div id="screen-loyalty" class="screen">
+    <div class="screen-header">
+      <h2>⭐ Mis Puntos</h2>
+    </div>
+    <div id="loyalty-content"></div>
+  </div>
+
+  <!-- ════════════════════════════════════════ -->
+  <!--   SCREEN: PROFILE                       -->
+  <!-- ════════════════════════════════════════ -->
+  <div id="screen-profile" class="screen">
+    <div class="screen-header">
+      <h2>👤 Mi Perfil</h2>
+    </div>
+    <div id="profile-content"></div>
+  </div>
+
+  <!-- ════════════════════════════════════════ -->
+  <!--   SCREEN: AUTH                          -->
+  <!-- ════════════════════════════════════════ -->
+  <div id="screen-auth" class="screen">
+    <div class="auth-screen">
+      <div class="auth-logo">
+        <span id="auth-brand-logo">⚡</span>
+        <h1 id="auth-brand-name">QuickBite</h1>
+        <p id="auth-brand-slogan">El sabor que amas, cuando quieras</p>
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-tabs">
+          <button id="tab-login" class="auth-tab active" onclick="switchTab('login')">Iniciar Sesión</button>
+          <button id="tab-register" class="auth-tab" onclick="switchTab('register')">Crear Cuenta</button>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <form id="form-login" class="auth-form active" onsubmit="doLogin(event)">
+          <div class="form-group">
+            <label>Correo electrónico</label>
+            <input id="login-email" type="email" placeholder="correo@ejemplo.com" autocomplete="email" required />
+          </div>
+          <div class="form-group">
+            <label>Contraseña</label>
+            <input id="login-password" type="password" placeholder="Tu contraseña" autocomplete="current-password" required />
+            <a href="#" onclick="showRecoverForm(event)" class="auth-forgot-pwd" style="display:block; text-align:right; margin-top:8px; font-size:12px; color:var(--primary); text-decoration:none;">¿Olvidaste tu contraseña?</a>
+          </div>
+          <button id="login-btn" type="submit" class="btn-primary w-full">Iniciar Sesión</button>
+        </form>
+
+        <!-- RECOVER FORM -->
+        <form id="form-recover" class="auth-form" onsubmit="doRecover(event)" style="display:none; flex-direction:column; gap:12px;">
+          <div class="form-group">
+            <label>Ingresa tu correo registrado</label>
+            <input id="recover-email" type="email" placeholder="correo@ejemplo.com" required style="width:100%;" />
+          </div>
+          <button id="recover-btn" type="submit" class="btn-primary w-full">Enviar enlace de recuperación</button>
+          <button type="button" class="btn-secondary w-full" onclick="showLoginForm(event)" style="margin-top:4px;">Volver a Iniciar Sesión</button>
+        </form>
+
+        <!-- REGISTER FORM -->
+        <form id="form-register" class="auth-form" onsubmit="doRegister(event)">
+          <div class="form-group">
+            <label>Nombre completo</label>
+            <input id="reg-name" type="text" placeholder="Juan Rodríguez" autocomplete="name" required />
+          </div>
+          <div class="form-group">
+            <label>Correo electrónico</label>
+            <input id="reg-email" type="email" placeholder="correo@ejemplo.com" autocomplete="email" required />
+          </div>
+          <div class="form-group">
+            <label>Teléfono (opcional)</label>
+            <input id="reg-phone" type="tel" placeholder="0424-1234567" autocomplete="tel" oninput="formatPhoneInput(this)" />
+          </div>
+          <div class="form-group">
+            <label>Contraseña</label>
+            <input id="reg-password" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password" required minlength="6" />
+          </div>
+          <div class="form-group">
+            <label>Código de Referido (Opcional)</label>
+            <input id="reg-referral" type="text" placeholder="Ej: CARLOS-XYZ" style="text-transform: uppercase;" />
+          </div>
+          <button id="reg-btn" type="submit" class="btn-primary w-full">Crear Cuenta Gratis 🎉</button>
+          <p class="auth-hint">Al registrarte, obtienes <strong>150 puntos</strong> de bienvenida</p>
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════ -->
+  <!--   BOTTOM NAV                            -->
+  <!-- ════════════════════════════════════════ -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-screen="screen-home" onclick="showScreen('screen-home')">
+      <span>🏠</span><span>Inicio</span>
+    </button>
+    <button class="nav-btn" data-screen="screen-menu" onclick="showScreen('screen-menu')">
+      <span>🍔</span><span>Menú</span>
+    </button>
+    <button class="nav-btn" data-screen="screen-cart" onclick="showScreen('screen-cart')">
+      <span>🛒<span class="cart-badge" id="cart-badge-nav" style="display:none">0</span></span>
+      <span>Carrito</span>
+    </button>
+    <button class="nav-btn" data-screen="screen-orders" onclick="showScreen('screen-orders')">
+      <span>📋</span><span>Pedidos</span>
+    </button>
+    <button class="nav-btn" data-screen="screen-profile" onclick="showScreen('screen-profile')">
+      <span>👤</span><span>Perfil</span>
+    </button>
+  </nav>
+
+</div><!-- /#app -->
+
+<!-- ═══════════ MODALS ═══════════ -->
+
+<!-- Product modal -->
+<div id="product-modal" class="modal-overlay"></div>
+
+<!-- Map modal -->
+<div id="map-modal" class="modal-overlay">
+  <div class="modal-backdrop" onclick="$('map-modal').classList.remove('open')"></div>
+  <div class="map-sheet">
+    <div class="modal-handle"></div>
+    <h3>📍 Selecciona tu dirección</h3>
+    <div class="map-search-wrap">
+      <input id="map-search-input" type="text" placeholder="Buscar calle, sector, barrio..." class="map-search-input" />
+      <div id="map-search-results" class="map-search-results" style="display:none"></div>
+    </div>
+    <div id="delivery-map" style="height:280px;border-radius:16px;overflow:hidden;margin:12px 0"></div>
+    <div id="map-address-display" class="map-addr-display">Cargando ubicación...</div>
+    <button class="btn-primary w-full" onclick="confirmDeliveryAddress()">
+      ✅ Confirmar Dirección
+    </button>
+  </div>
+</div>
+
+<!-- Payment modal -->
+<div id="payment-modal" class="modal-overlay"></div>
+
+<!-- Order confirmation modal -->
+<div id="confirm-modal" class="modal-overlay">
+  <!-- content injected by JS -->
+</div>
+
+<!-- Order tracking modal -->
+<div id="tracking-modal" class="modal-overlay"></div>
+
+<!-- Floating Cart -->
+<div id="floating-cart" class="floating-cart" onclick="showScreen('screen-cart')" style="position:fixed; bottom:80px; left:16px; right:16px; background:linear-gradient(135deg,#FF416C,#FF4B2B); border-radius:14px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; color:#fff; z-index:998; box-shadow:0 8px 24px rgba(255,65,108,0.4); transform:translateY(150%); opacity:0; transition:all 0.3s ease; pointer-events:none;">
+  <div style="display:flex; align-items:center; gap:10px;">
+    <span class="fc-badge" style="background:#fff; color:#FF416C; font-weight:700; border-radius:50%; width:24px; height:24px; display:flex; justify-content:center; align-items:center; font-size:12px;">0</span>
+    <span class="fc-text" style="font-weight:600; font-size:14px;">Cargando...</span>
+  </div>
+  <span class="fc-price" style="font-weight:800; font-size:15px;">$0.00</span>
+</div>
+
+<!-- Active Order Bar -->
+<div id="active-order-bar" class="active-order-bar" style="position:fixed; top:70px; left:16px; right:16px; background:#1e1e1e; border:1px solid #FF416C; border-radius:12px; padding:12px; display:flex; align-items:center; gap:10px; color:#fff; z-index:998; box-shadow:0 8px 24px rgba(0,0,0,0.5); cursor:pointer; transform:translateY(-150%); opacity:0; transition:all 0.3s ease; pointer-events:none;">
+  <span style="font-size:24px;">🛵</span>
+  <div>
+    <h4 class="aob-title" style="margin:0; font-size:14px; font-weight:700;">Pedido en camino</h4>
+    <p class="aob-sub" style="margin:0; font-size:12px; color:#aaa;">Toca para rastrear en el mapa</p>
+  </div>
+</div>
+
+<!-- Upsell Popup -->
+<div id="upsell-popup" class="modal-overlay" style="display:none; align-items:flex-end;">
+  <div class="modal-backdrop" onclick="closeUpsell()"></div>
+  <div class="modal-sheet" style="padding-bottom:30px;">
+    <div class="modal-handle"></div>
+    <h3 class="upsell-title">¿Le añades algo más? 🤔</h3>
+    <div class="upsell-grid" style="display:grid; grid-template-columns:repeat(2, 1fr); gap:12px; margin-top:16px;"></div>
+    <button class="btn-outline w-full" style="margin-top:16px;" onclick="closeUpsell()">No, gracias</button>
+  </div>
+</div>
+
+<!-- Rating Modal -->
+<div id="rating-modal" class="modal-overlay" style="display:none; align-items:center; justify-content:center;">
+  <div class="modal-backdrop" onclick="$('rating-modal').classList.remove('open')"></div>
+  <div class="modal-sheet" style="width:360px; max-width:90%; border-radius:24px; position:relative; transform:scale(0.9); transition:transform 0.3s; background: #1a1a1a; padding: 24px; border: 1px solid #333;">
+    <button class="modal-close" onclick="$('rating-modal').classList.remove('open')" style="position:absolute; top:12px; right:16px; background:none; border:none; color:#666; font-size:18px; cursor:pointer;">✕</button>
+    <div style="text-align:center;">
+      <span style="font-size:48px;">⭐</span>
+      <h3 style="margin-top:12px; color: #fff;">¡Califica tu pedido!</h3>
+      <p class="rating-order-info" style="font-size:13px; color:#aaa; margin:6px 0 16px;"></p>
+      
+      <div style="display:flex; justify-content:center; gap:8px; margin-bottom:20px;">
+        <button class="star-btn" onclick="setRating(1)">★</button>
+        <button class="star-btn" onclick="setRating(2)">★</button>
+        <button class="star-btn" onclick="setRating(3)">★</button>
+        <button class="star-btn" onclick="setRating(4)">★</button>
+        <button class="star-btn" onclick="setRating(5)">★</button>
+      </div>
+
+      <textarea class="rating-comment" placeholder="¿Qué tal estuvo tu comida? (opcional)" style="width:100%; height:80px; background:#222; border:1px solid #333; border-radius:12px; padding:10px; color:#fff; font-family:'Outfit',sans-serif; outline:none; resize:none; margin-bottom:16px;"></textarea>
+
+      <button class="btn-primary w-full" onclick="submitRating()">Enviar Calificación</button>
+    </div>
+  </div>
+</div>
+
+<!-- Support Chat Floating Widget -->
+<button id="chat-support-btn" onclick="toggleSupportChat()" style="position:fixed; bottom:84px; right:16px; width:56px; height:56px; border-radius:50%; background:var(--primary); display:flex; align-items:center; justify-content:center; font-size:26px; border:none; cursor:pointer; z-index:99; box-shadow:0 4px 16px rgba(0,0,0,0.5);">
+  💬
+  <span id="chat-support-badge" style="display:none; position:absolute; top:-2px; right:-2px; background:#38ef7d; width:14px; height:14px; border-radius:50%; border:2px solid var(--primary);"></span>
+</button>
+
+<div id="chat-support-panel" style="position:fixed; bottom:150px; right:16px; width:340px; height:420px; border-radius:20px; background:#151515; border:1.5px solid #222; display:none; flex-direction:column; z-index:100; box-shadow:0 12px 36px rgba(0,0,0,0.6); overflow:hidden;">
+  <!-- Header -->
+  <div style="background:#1a1a1a; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #222;">
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span style="font-size:20px;">🙋‍♀️</span>
+      <div>
+        <div style="font-weight:700; font-size:14px; color:#fff;">Atención al Cliente</div>
+        <div style="font-size:10px; color:#38ef7d;">Soporte activo en línea</div>
+      </div>
+    </div>
+    <button onclick="toggleSupportChat()" style="background:none; border:none; color:#666; font-size:18px; cursor:pointer; padding:4px;">✕</button>
+  </div>
+  <!-- Messages List -->
+  <div id="chat-support-messages" style="flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:10px;">
+    <div style="background:#222; color:#ccc; font-size:12px; padding:10px; border-radius:12px; max-width:85%; align-self:flex-start;">
+      ¡Hola! 👋 ¿En qué podemos ayudarte con tu orden hoy?
+    </div>
+  </div>
+  <!-- Input Bar -->
+  <div style="padding:10px; border-top:1px solid #222; background:#181818; display:flex; gap:8px;">
+    <input id="chat-support-input" type="text" placeholder="Escribe tu mensaje..." onkeydown="if(event.key==='Enter') sendSupportMessage()" style="flex:1; background:#222; border:1px solid #333; border-radius:10px; padding:8px 12px; color:#fff; font-size:13px; font-family:'Outfit',sans-serif; outline:none;" />
+    <button onclick="sendSupportMessage()" style="background:var(--primary); border:none; border-radius:10px; padding:0 14px; color:#fff; font-size:12px; font-weight:700; cursor:pointer;">Enviar</button>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<!-- ═══════════ SCRIPTS ═══════════ -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/db.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/maps.js"></script>
+<script src="js/payments.js"></script>
+<script src="js/qrcode.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/improvements.js"></script>
+
+</body>
+</html>
