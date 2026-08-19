@@ -105,7 +105,7 @@ const Maps = (() => {
 
     // Route
     L.polyline([RESTAURANT, dest], {
-      color: '#FF416C', weight: 4, dashArray: '10 6', opacity: 0.9,
+      color: '#C8102E', weight: 4, dashArray: '10 6', opacity: 0.9,
     }).addTo(_trackingMap);
 
     _trackingMap.fitBounds([RESTAURANT, dest], { padding: [30, 30] });

@@ -1,574 +1,860 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BOCADOS ADMIN</title>
-  <link rel="icon" type="image/jpeg" href="logo_bocados.jpg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/admin.css" />
-</head>
-<body>
-
-<!-- ═══════════ ADMIN AUTH ═══════════ -->
-<div id="admin-auth" style="display:flex;align-items:center;justify-content:center;height:100vh;background:#0a0a0a">
-  <div style="background:#1a1a1a;border-radius:20px;padding:32px;width:360px;border:1px solid #222">
-    <div style="text-align:center;margin-bottom:24px">
-      <img src="logo_bocados.jpg" alt="Logo" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; margin: 0 auto 12px; display: block;" />
-      <h1 style="font-size:24px;font-weight:900;color:#f0f0f0">BOCADOS BURGUERS</h1>
-      <p style="color:#666;font-size:14px;margin-top:4px">Panel de Administración</p>
-    </div>
-    <form onsubmit="adminLogin(event)">
-      <div style="margin-bottom:14px">
-        <label style="display:block;font-size:12px;color:#666;margin-bottom:6px;text-transform:uppercase">Correo</label>
-        <input id="admin-login-email" type="email" value="admin@quickbite.ve"
-          style="width:100%;background:#222;border:1.5px solid #333;border-radius:10px;padding:11px 14px;color:#f0f0f0;font-family:'Outfit',sans-serif;font-size:14px;outline:none"/>
-      </div>
-      <div style="margin-bottom:14px">
-        <label style="display:block;font-size:12px;color:#666;margin-bottom:6px;text-transform:uppercase">Contraseña</label>
-        <input id="admin-login-password" type="password" value="Admin123!"
-          style="width:100%;background:#222;border:1.5px solid #333;border-radius:10px;padding:11px 14px;color:#f0f0f0;font-family:'Outfit',sans-serif;font-size:14px;outline:none"/>
-      </div>
-      <p id="admin-login-error" style="color:#FF416C;font-size:13px;display:none;margin-bottom:10px"></p>
-      <button type="submit" style="width:100%;background:linear-gradient(135deg,#FF416C,#FF4B2B);color:#fff;border:none;border-radius:10px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif">
-        Ingresar
-      </button>
-    </form>
-    <p style="text-align:center;margin-top:16px;font-size:13px;color:#555">
-      <a href="index.html" style="color:#FF416C;text-decoration:none">← Volver a la App</a>
-    </p>
-  </div>
-</div>
-
-<!-- ═══════════ ADMIN LAYOUT ═══════════ -->
-<div id="admin-layout" class="admin-layout hidden">
-
-  <!-- ── SIDEBAR ── -->
-  <aside class="sidebar" id="sidebar">
-    <div class="sidebar-logo" style="display: flex; gap: 10px; align-items: center;">
-      <img src="logo_bocados.jpg" alt="Logo" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;" />
-      <div>
-        <div class="sidebar-logo-text">BOCADOS BURGUERS</div>
-        <span class="sidebar-logo-sub">Panel Admin</span>
-      </div>
-    </div>
-    <nav class="sidebar-nav">
-      <div class="nav-group">Principal</div>
-      <button class="nav-item active" data-page="dashboard" onclick="navigateTo('dashboard')">
-        <span class="nav-icon">📊</span> Dashboard
-      </button>
-      <button class="nav-item" data-page="analytics" onclick="navigateTo('analytics')" style="display:none">
-        <span class="nav-icon">📈</span> Analíticas
-      </button>
-      <button class="nav-item" data-page="orders" onclick="navigateTo('orders')">
-        <span class="nav-icon">📋</span> Pedidos
-        <span class="nav-badge" data-pending style="display:none">0</span>
-      </button>
-      <button class="nav-item" data-page="pos" onclick="navigateTo('pos')">
-        <span class="nav-icon">🛍️</span> Nuevo Pedido (POS)
-      </button>
-      <button class="nav-item" data-page="kitchen" onclick="navigateTo('kitchen')">
-        <span class="nav-icon">🪑</span> Mesas
-      </button>
-      <div class="nav-group">Gestión</div>
-      <button class="nav-item" data-page="menu" onclick="navigateTo('menu')">
-        <span class="nav-icon">🍔</span> Menú & Inventario
-      </button>
-      <button class="nav-item" data-page="coupons" onclick="navigateTo('coupons')" style="display:none">
-        <span class="nav-icon">🎟️</span> Cupones
-      </button>
-      <button class="nav-item" data-page="finance" onclick="navigateTo('finance')">
-        <span class="nav-icon">💰</span> Finanzas
-      </button>
-      <button class="nav-item" data-page="users" onclick="navigateTo('users')" style="display:none">
-        <span class="nav-icon">👥</span> Usuarios
-      </button>
-      <button class="nav-item" data-page="reviews" onclick="navigateTo('reviews')" style="display:none">
-        <span class="nav-icon">⭐</span> Reseñas
-      </button>
-      <button class="nav-item" data-page="support" onclick="navigateTo('support')" style="display:none">
-        <span class="nav-icon">💬</span> Soporte
-      </button>
-      <div class="nav-group">Sistema</div>
-      <button class="nav-item" data-page="customize" onclick="navigateTo('customize')" style="display:none">
-        <span class="nav-icon">🎨</span> Personalizar App
-      </button>
-      <button class="nav-item" data-page="settings" onclick="navigateTo('settings')">
-        <span class="nav-icon">⚙️</span> Configuración
-      </button>
-      <button class="nav-item" onclick="window.open('kitchen.html','_blank')" style="display:none">
-        <span class="nav-icon">🍳</span> Abrir Cocina ↗️
-      </button>
-      <button class="nav-item" onclick="window.open('waiter.html','_blank')">
-        <span class="nav-icon">🪑</span> App Mesero ↗️
-      </button>
-      <button class="nav-item" onclick="window.open('driver.html','_blank')" style="display:none">
-        <span class="nav-icon">🛵</span> Abrir Repartidores ↗️
-      </button>
-      <button class="nav-item" onclick="window.open('index.html','_blank')" style="display:none">
-        <span class="nav-icon">🏠</span> Ver App Pública
-      </button>
-    </nav>
-    <div class="sidebar-footer">
-      <div class="sidebar-user-avatar" id="sidebar-user-initial">A</div>
-      <div>
-        <div class="sidebar-user-name" id="sidebar-user-name">Admin</div>
-        <div class="sidebar-user-role" id="sidebar-user-role">admin</div>
-      </div>
-      <button style="margin-left:auto;background:none;border:none;color:#666;cursor:pointer;font-size:18px" onclick="adminLogout()" title="Cerrar sesión">🚪</button>
-    </div>
-  </aside>
-
-  <!-- ── MAIN ── -->
-  <main class="admin-main">
-    <!-- Topbar -->
-    <div class="admin-topbar">
-      <div style="display:flex;align-items:center;gap:12px">
-        <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
-        <h1 class="admin-topbar-title" id="admin-page-title">📊 Dashboard</h1>
-      </div>
-      <div class="admin-topbar-right">
-        <div id="admin-date" class="topbar-btn" style="cursor:default"></div>
-        <button class="topbar-btn" onclick="location.reload()">🔄 Actualizar</button>
-      </div>
-    </div>
-
-    <!-- ════ PAGE: DASHBOARD ════ -->
-    <div id="page-dashboard" class="admin-page active">
-      <div id="alerts-list" class="alert-list"></div>
-
-      <!-- Live Table Map Section -->
-      <div id="table-map-card" class="chart-card" style="margin-bottom: 24px; padding: 20px; border-radius: 12px; background: #1a1a1a; border: 1px solid #222;">
-        <div class="chart-title" style="margin-bottom:16px; display:flex; align-items:center; justify-content:space-between;">
-          <span style="font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 8px;">🪑 Mapa de Mesas en Vivo</span>
-          <span style="font-size:12px; font-weight:400; color:#888;">Actualizado en tiempo real</span>
-        </div>
-        <div id="live-table-map-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 14px;">
-          <!-- Rendered dynamically in JS -->
-        </div>
-      </div>
-
-      <div id="kpi-grid" class="kpi-grid"></div>
-      <div class="charts-grid">
-        <div class="chart-card">
-          <div class="chart-title">📈 Ventas Últimos 7 Días</div>
-          <div class="chart-canvas-wrap"><canvas id="chart-sales"></canvas></div>
-        </div>
-        <div class="chart-card">
-          <div class="chart-title">🏆 Productos Más Vendidos</div>
-          <div class="chart-canvas-wrap"><canvas id="chart-products"></canvas></div>
-        </div>
-      </div>
-      <div class="data-table-wrap">
-        <div class="table-header">
-          <span class="table-title">📋 Gestión de Pedidos</span>
-          <button class="btn-admin primary" onclick="navigateTo('orders')">Ver todos →</button>
-        </div>
-        <div id="recent-orders-list"></div>
-      </div>
-    </div>
-
-    <!-- ════ PAGE: ANALYTICS ════ -->
-    <div id="page-analytics" class="admin-page">
-      <div class="kpi-grid" id="analytics-kpi-grid"></div>
-      <div class="charts-grid">
-        <div class="chart-card">
-          <div class="chart-title">💳 Ventas por Método de Pago (Mes)</div>
-          <div class="chart-canvas-wrap"><canvas id="chart-paymethods"></canvas></div>
-        </div>
-        <div class="chart-card">
-          <div class="chart-title">⏱️ Tiempos de Despacho Promedio (min)</div>
-          <div class="chart-canvas-wrap"><canvas id="chart-deliverytimes"></canvas></div>
-        </div>
-      </div>
-      <div class="charts-grid" style="margin-top: 20px;">
-        <div class="chart-card" style="grid-column: 1 / -1; height: 350px;">
-          <div class="chart-title">🏆 Top 5 Productos con Mayores Ingresos ($)</div>
-          <div class="chart-canvas-wrap"><canvas id="chart-top-products-sales"></canvas></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ════ PAGE: ORDERS ════ -->
-    <div id="page-orders" class="admin-page">
-      <div class="data-table-wrap">
-        <div class="table-header">
-          <div style="display:flex; flex-direction:column; gap:4px;">
-            <span class="table-title">Todos los Pedidos</span>
-            <span id="orders-total-sum" style="font-size:14px; color:var(--success); font-weight:bold;">Vendido en esta fecha: $0.00</span>
-          </div>
-          <div class="table-controls">
-            <input class="search-input" id="orders-search" placeholder="Buscar pedido o cliente..." oninput="renderOrdersTable()" />
-            <input type="date" class="filter-select" id="orders-date-filter" onchange="renderOrdersTable()" style="background:#0f172a; border:1px solid #334155; border-radius:8px; padding:8px; color:#fff;" />
-            <select class="filter-select" id="orders-status-filter" onchange="renderOrdersTable()">
-              <option value="all">Todos los estados</option>
-              <option value="pending">Pendiente</option>
-              <option value="preparing">Preparando</option>
-              <option value="on_way">En camino</option>
-              <option value="delivered">Entregado</option>
-              <option value="cancelled">Cancelado</option>
-            </select>
-            <select class="filter-select" id="orders-pay-filter" onchange="renderOrdersTable()">
-              <option value="all">Todos los pagos</option>
-              <option value="pending">Pago pendiente</option>
-              <option value="approved">Pago aprobado</option>
-              <option value="rejected">Pago rechazado</option>
-            </select>
-            <button class="btn-export" onclick="exportOrders()">📥 CSV</button>
-          </div>
-        </div>
-        <table class="data-table">
-          <thead><tr>
-            <th>Pedido</th><th>Cliente</th><th>Productos</th><th>Total</th>
-            <th>Método</th><th>Pago</th><th>Estado</th><th>Acciones</th>
-          </tr></thead>
-          <tbody id="orders-table-body"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- ════ PAGE: MENU & INVENTORY ════ -->
-    <div id="page-menu" class="admin-page">
-      <div class="table-header" style="background:var(--surface);border-radius:var(--radius);padding:16px;margin-bottom:16px;border:1px solid var(--border)">
-        <span class="table-title">Productos del Menú</span>
-        <div class="table-controls" style="flex-wrap:wrap;gap:8px">
-          <input class="search-input" id="menu-search" placeholder="Buscar producto..." oninput="renderMenuGrid()" />
-          <select class="filter-select" id="menu-cat-filter" onchange="renderMenuGrid()">
-            <option value="all">Todas las categorías</option>
-          </select>
-          <button class="btn-admin primary" onclick="openAddProduct()">+ Nuevo Producto</button>
-          <button class="btn-table" onclick="resetDailySoldCounts()">🔄 Reiniciar día</button>
-        </div>
-      </div>
-      <div id="menu-products-grid" class="menu-grid"></div>
-    </div>
-
-    <!-- ════ PAGE: COUPONS ════ -->
-    <div id="page-coupons" class="admin-page">
-      <div class="table-header" style="background:var(--surface);border-radius:var(--radius);padding:16px;margin-bottom:16px;border:1px solid var(--border)">
-        <span class="table-title">🎟️ Cupones de Descuento</span>
-        <div class="table-controls">
-          <button class="btn-admin primary" onclick="openAddCoupon()">+ Nuevo Cupón</button>
-        </div>
-      </div>
-      <div class="data-table-wrap">
-        <table class="data-table">
-          <thead><tr>
-            <th>Código</th><th>Descuento (%)</th><th>Compra Mínima</th><th>Estado</th><th>Acciones</th>
-          </tr></thead>
-          <tbody id="coupons-table-body"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- ════ PAGE: FINANCE ════ -->
-    <div id="page-finance" class="admin-page">
-      <div class="chart-card" style="margin-bottom:20px">
-        <div class="chart-title">📊 Ingresos vs Gastos (6 meses)</div>
-        <div style="height:260px"><canvas id="chart-finance"></canvas></div>
-      </div>
-      <div id="finance-content"></div>
-    </div>
-
-    <!-- ════ PAGE: USERS ════ -->
-    <div id="page-users" class="admin-page">
-      <div class="data-table-wrap">
-        <div class="table-header">
-          <span class="table-title">Clientes Registrados</span>
-          <input class="search-input" id="users-search" placeholder="Buscar usuario..." oninput="renderUsersTable()" />
-        </div>
-        <table class="data-table">
-          <thead><tr>
-            <th>Nombre</th><th>Email</th><th>Teléfono</th><th>Nivel</th>
-            <th>Puntos</th><th>Pedidos</th><th>Gastado</th><th>Estado</th><th>Acciones</th>
-          </tr></thead>
-          <tbody id="users-table-body"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- ════ PAGE: REVIEWS ════ -->
-    <div id="page-reviews" class="admin-page">
-      <div class="data-table-wrap">
-        <div class="table-header">
-          <span class="table-title">Reseñas de Clientes</span>
-          <div style="font-size:16px; font-weight:700; color:#FFB347;" id="reviews-avg-display">Promedio: ⭐ --</div>
-        </div>
-        <table class="data-table">
-          <thead><tr>
-            <th>Pedido</th><th>Cliente</th><th>Calificación</th><th>Comentario</th><th>Fecha</th>
-          </tr></thead>
-          <tbody id="reviews-table-body"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- ════ PAGE: KITCHEN (NOW TABLES OVERVIEW) ════ -->
-    <div id="page-kitchen" class="admin-page">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-        <span class="table-title">Gestión de Mesas en Sala</span>
-        <div style="font-size:14px; color:#aaa;" id="kitchen-stats">Cargando mesas...</div>
-      </div>
-      <div id="kitchen-grid" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:16px; padding-bottom:40px;">
-        <!-- Table cards injected by JS -->
-      </div>
-    </div>
-
-    <!-- ════ PAGE: SUPPORT ════ -->
-    <div id="page-support" class="admin-page">
-      <div style="display:flex; height: calc(100vh - 160px); background:var(--surface); border:1px solid var(--border); border-radius:16px; overflow:hidden;">
-        <!-- Left Side: Users List -->
-        <div style="width:280px; border-right:1px solid var(--border); display:flex; flex-direction:column;">
-          <div style="padding:14px; border-bottom:1px solid var(--border); font-weight:700; font-size:14px; color:#fff;">Conversaciones</div>
-          <div id="support-users-list" style="flex:1; overflow-y:auto; display:flex; flex-direction:column;">
-            <!-- Active chats injected here -->
-          </div>
-        </div>
-        <!-- Right Side: Chat Window -->
-        <div id="support-chat-window" style="flex:1; display:flex; flex-direction:column; background:#111;">
-          <div style="padding:14px; border-bottom:1px solid var(--border); font-weight:700; color:#fff; display:flex; align-items:center; gap:8px;">
-            <span id="support-active-user-name">Selecciona un chat</span>
-          </div>
-          <div id="support-chat-messages" style="flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:10px;">
-            <div style="color:#666; text-align:center; margin-top:100px;">Selecciona una conversación a la izquierda para empezar a chatear.</div>
-          </div>
-          <div style="padding:12px; border-top:1px solid var(--border); background:var(--surface); display:flex; gap:8px; align-items:center;">
-            <input id="support-admin-input" type="text" placeholder="Escribe una respuesta..." disabled onkeydown="if(event.key==='Enter') sendAdminSupportMessage()" style="flex:1; background:#222; border:1px solid #333; border-radius:8px; padding:8px 12px; color:#fff; font-family:var(--font); outline:none;" />
-            <button id="support-admin-send-btn" onclick="sendAdminSupportMessage()" disabled style="background:var(--primary); color:#fff; border:none; padding:8px 16px; border-radius:8px; font-weight:700; cursor:pointer;">Responder</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ════ PAGE: POS ════ -->
-    <div id="page-pos" class="admin-page">
-      <div id="pos-content"></div>
-    </div>
-
-    <!-- ════ PAGE: CUSTOMIZE ════ -->
-    <div id="page-customize" class="admin-page">
-      <div id="customize-content"></div>
-    </div>
-
-    <!-- ════ PAGE: SETTINGS ════ -->
-    <div id="page-settings" class="admin-page">
-      <div id="settings-content"></div>
-    </div>
-
-  </main>
-</div><!-- /#admin-layout -->
-
-<!-- ═══════════ MODALS ═══════════ -->
-
-<!-- Generic admin modal -->
-<div id="admin-modal" class="admin-modal-overlay">
-  <div class="admin-modal">
-    <div id="admin-modal-content"></div>
-  </div>
-</div>
-
-<!-- Product form modal -->
-<div id="product-modal" class="admin-modal-overlay">
-  <div class="admin-modal">
-    <h3 id="product-form-title">Producto</h3>
-    <form id="product-form" onsubmit="event.preventDefault();saveProduct()">
-      <div class="form-row">
-        <div class="form-field"><label>Nombre *</label><input id="pf-name" placeholder="Ej: Classic Burger" required /></div>
-        <div class="form-field"><label>Categoría *</label>
-          <input id="pf-cat" placeholder="Hamburguesas / Bebidas / Snacks" required />
-        </div>
-      </div>
-      <div class="form-field"><label>Descripción *</label><textarea id="pf-desc" placeholder="Descripción del producto..." required></textarea></div>
-      <div class="form-row">
-        <div class="form-field"><label>Precio ($) *</label><input id="pf-price" type="number" step="0.01" min="0" required /></div>
-        <div class="form-field"><label>Costo ($)</label><input id="pf-cost" type="number" step="0.01" min="0" /></div>
-      </div>
-      <div class="form-row">
-        <div class="form-field"><label>Emoji</label><input id="pf-emoji" placeholder="🍔" maxlength="8" /></div>
-        <div class="form-field"><label>Calorías</label><input id="pf-calories" type="number" min="0" /></div>
-      </div>
-      <div class="form-row">
-        <div class="form-field"><label>Stock inicial (0 = ilimitado)</label><input id="pf-stock" type="number" min="0" value="0" /></div>
-        <div class="form-field" style="display:flex;align-items:center;gap:10px;padding-top:24px">
-          <label><input id="pf-popular" type="checkbox"> Popular / Destacado</label>
-        </div>
-      </div>
-      <div class="modal-actions">
-        <button type="submit" class="btn-admin primary">💾 Guardar</button>
-        <button type="button" class="btn-admin secondary" onclick="closeAdminModal()">Cancelar</button>
-        <button type="button" class="btn-admin danger" onclick="_editingProduct && deleteProduct(_editingProduct.id);closeAdminModal()">🗑️ Eliminar</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<!-- Coupon form modal -->
-<div id="coupon-modal" class="admin-modal-overlay">
-  <div class="admin-modal">
-    <h3 id="coupon-form-title">🎟️ Cupón de Descuento</h3>
-    <form id="coupon-form" onsubmit="event.preventDefault();saveCoupon()">
-      <div class="form-row">
-        <div class="form-field"><label>Código del Cupón *</label><input id="cf-code" placeholder="Ej: PROMO20" required style="text-transform:uppercase;" /></div>
-        <div class="form-field"><label>Descuento (%) *</label><input id="cf-discount" type="number" min="1" max="100" required /></div>
-      </div>
-      <div class="form-row">
-        <div class="form-field"><label>Compra Mínima ($)</label><input id="cf-min-spend" type="number" step="0.01" min="0" value="0" /></div>
-        <div class="form-field" style="display:flex;align-items:center;gap:10px;padding-top:24px">
-          <label><input id="cf-active" type="checkbox" checked> Activo</label>
-        </div>
-      </div>
-      <div class="modal-actions">
-        <button type="submit" class="btn-admin primary">💾 Guardar</button>
-        <button type="button" class="btn-admin secondary" onclick="closeAdminModal()">Cancelar</button>
-        <button type="button" class="btn-admin danger" onclick="_editingCoupon && deleteCoupon(_editingCoupon.id);closeAdminModal()">🗑️ Eliminar</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<!-- Toast container -->
-<div id="admin-toast-container" style="position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px"></div>
-
-<!-- ═══════════ STYLES (inline toast) ═══════════ -->
-<style>
-.admin-toast {
-  background: var(--surface); border-radius: 10px; padding: 12px 18px;
-  font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.4);
-  transform: translateX(100%); opacity: 0; transition: all .3s;
-  border-left: 4px solid var(--success); color: var(--text); min-width: 220px;
-}
-.admin-toast.show { transform: translateX(0); opacity: 1; }
-.admin-toast.toast-error { border-left-color: var(--danger); }
-.admin-toast.toast-warning { border-left-color: var(--warning); }
-.admin-toast.toast-success { border-left-color: var(--success); }
-.hidden { display: none !important; }
-
-/* Modals styling */
-.admin-modal-overlay {
-  position: fixed;
-  top: 0; left: 0; width: 100vw; height: 100vh;
-  z-index: 2000;
-  display: flex; align-items: center; justify-content: center;
-  background: rgba(0,0,0,0.6);
-  backdrop-filter: blur(4px);
-  opacity: 0; pointer-events: none;
-  transition: all 0.3s;
-}
-.admin-modal-overlay.open {
-  opacity: 1; pointer-events: auto;
-}
-.admin-modal-overlay .admin-modal {
-  position: relative;
-  background: #1e293b;
-  border: 1px solid #334155;
-  border-radius: 20px;
-  width: 95%; max-width: 540px;
-  padding: 24px;
-  box-shadow: 0 20px 40px rgba(0,0,0,0.5);
-  color: #fff;
-  transform: translateY(20px);
-  transition: all 0.3s;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.admin-modal-overlay.open .admin-modal {
-  transform: translateY(0);
-}
-.form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-}
-.form-field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.form-field label {
-  font-size: 12px; font-weight: 600; color: #94a3b8;
-}
-.form-field input, .form-field select, .form-field textarea {
-  background: #0f172a;
-  border: 1px solid #334155;
-  border-radius: 8px;
-  padding: 8px 12px;
-  color: #fff;
-  font-family: inherit;
-  outline: none;
-}
-.form-field textarea {
-  resize: vertical;
-}
-.modal-actions {
-  display: flex;
-  gap: 10px;
-  justify-content: flex-end;
-  margin-top: 16px;
-}
-</style>
-
-<!-- ═══════════ SCRIPTS ═══════════ -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-<script src="js/firebase-config.js"></script>
-<script src="js/db.js"></script>
-<script src="js/auth.js"></script>
-<script src="js/payments.js"></script>
-<script src="js/data.js"></script>
-<script src="js/firestore-sync.js"></script>
-<script src="js/admin.js"></script>
-<script>
-  // Check if tenant is suspended
-  (function checkTenantStatus() {
-    const tenantRecord = DB.findOne('tenants', { id: window.ACTIVE_TENANT });
-    if (tenantRecord && tenantRecord.status === 'suspended') {
-      document.body.innerHTML = `
-        <div style="background:#0a0a0a; color:#f0f0f0; font-family:'Outfit',sans-serif; display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh; padding:20px; text-align:center; box-sizing:border-box;">
-          <span style="font-size:64px; margin-bottom:20px;">⚠️</span>
-          <h1 style="font-weight:900; margin:0 0 10px; font-size:24px;">Panel de Control Suspendido</h1>
-          <p style="color:#999; max-width:400px; line-height:1.5; font-size:14px; margin:0 0 20px;">
-            El panel administrativo de <strong>${tenantRecord.name}</strong> está inactivo debido a que su suscripción SaaS se encuentra suspendida.
-          </p>
-          <div style="font-size:11px; color:#555;">Por favor ponte en contacto con el administrador de la plataforma principal.</div>
-        </div>
-      `;
-      throw new Error('[SaaS] Tenant suspended. Halting execution.');
-    }
-  })();
-
-  // Set date in topbar
-  document.getElementById('admin-date').textContent = new Date().toLocaleDateString('es-VE', {
-    weekday: 'long', day: 'numeric', month: 'long'
-  });
-
-  function exportOrders() {
-    const orders = DB.all('orders').sort((a,b) => b.createdAt - a.createdAt);
-    const csv = ['ID,Cliente,Teléfono,Total,Método,Estado Pago,Estado,Fecha',
-      ...orders.map(o =>
-        `"${o.id}","${o.userName||''}","${o.userPhone||''}","${o.total}","${o.paymentMethod}","${o.paymentStatus}","${o.status}","${new Date(o.createdAt).toLocaleDateString('es-VE')}"`
-      )].join('\n');
-    
-    // Prepended UTF-8 BOM so Excel opens accents correctly
-    const b = new Blob([new Uint8Array([0xEF, 0xBB, 0xBF]), csv], { type: 'text/csv;charset=utf-8;' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(b);
-    a.download = `pedidos_${new Date().toISOString().slice(0,10)}.csv`;
-    a.click();
-  }
-  // Firestore real-time sync: listen for new orders from waiter app
-  (async function initFirestoreAdmin() {
-    const ready = await FirestoreSync.init();
-    if (!ready) return;
-    FirestoreSync.listenOrders(() => {
-      updatePendingBadge();
-      if (typeof _currentPage !== 'undefined') {
-        if (_currentPage === 'dashboard') renderDashboard();
-        if (_currentPage === 'orders')    renderOrdersTable();
-        if (_currentPage === 'kitchen')   renderKitchenGrid();
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>PIZZA HOUSE · Executive Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="img/logo_pizzahouseclub.svg" />
+  
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=ebGaramond:wght@100..900&family=hankenGrotesk:wght@100..900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/admin.css?v=12" />
+  
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "error": "#ffb4ab", "on-primary": "#4d2700", "primary-fixed": "#ffdcc2", "primary": "#ffb77b",
+            "surface-container-lowest": "#0b0f11", "on-secondary": "#2f3133", "secondary-fixed-dim": "#c6c6c9",
+            "surface": "#111416", "inverse-primary": "#8c4f10", "primary-container": "#c8803f", "surface-tint": "#ffb77b",
+            "on-surface-variant": "#d8c3b4", "inverse-surface": "#e1e2e6", "on-primary-fixed": "#2e1500", "surface-bright": "#36393d",
+            "primary-fixed-dim": "#ffb77b", "on-background": "#e1e2e6", "background": "#111416", "inverse-on-surface": "#2e3134",
+            "on-error": "#690005", "on-error-container": "#ffdad6", "outline-variant": "#524439", "tertiary-container": "#92918b",
+            "secondary-fixed": "#e2e2e5", "tertiary-fixed": "#e5e2db", "on-primary-container": "#432100", "on-surface": "#e1e2e6",
+            "surface-container": "#1d2023", "surface-container-low": "#191c1f", "on-primary-fixed-variant": "#6d3a00",
+            "secondary-container": "#454749", "error-container": "#93000a", "surface-container-highest": "#323538", "outline": "#a08d80",
+            "on-secondary-fixed-variant": "#454749", "secondary": "#c6c6c9", "on-tertiary-fixed": "#1c1c18", "tertiary": "#c9c6c0",
+            "on-tertiary-container": "#2a2a26", "on-secondary-fixed": "#1a1c1e", "surface-dim": "#111416", "surface-container-high": "#272a2d",
+            "surface-variant": "#323538", "tertiary-fixed-dim": "#c9c6c0", "on-tertiary-fixed-variant": "#474742",
+            "on-tertiary": "#31312c", "on-secondary-container": "#b4b5b7"
+          },
+          borderRadius: { "DEFAULT": "0px", "lg": "0px", "xl": "0px", "full": "9999px" },
+          spacing: { "margin-mobile": "20px", "container-max": "1280px", "gutter": "24px", "margin-desktop": "64px", "unit": "4px" },
+          fontFamily: {
+            "body-md": ["hankenGrotesk"], "headline-sm": ["ebGaramond"], "label-sm": ["hankenGrotesk"],
+            "display-lg-mobile": ["ebGaramond"], "display-lg": ["ebGaramond"], "headline-md": ["ebGaramond"],
+            "label-md": ["hankenGrotesk"], "headline-lg": ["ebGaramond"], "body-lg": ["hankenGrotesk"]
+          }
+        }
       }
-    });
-  })();
-</script>
+    }
+  </script>
+
+  <style>
+    @layer base {
+      html, body { margin: 0; padding: 0; background: #111416; color: #e1e2e6; font-family: 'hankenGrotesk', sans-serif; }
+      body { overscroll-behavior: none; }
+    }
+    .admin-page { display: none !important; }
+    .admin-page.active { display: block !important; }
+    
+    /* Overwrite modal overlays to match brutalist aesthetic */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(11,15,17,0.85); backdrop-filter: blur(8px); z-index: 600; display: none; align-items: center; justify-content: center; padding: 20px; }
+    .modal-overlay.open { display: flex !important; }
+    .modal-box { background: #191c1f; border: 1px solid #524439; max-width: 600px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 24px; }
+    
+    .chart-canvas-wrap { position: relative; height: 220px; }
+    
+    /* Table enhancements */
+    .data-table { width: 100%; border-collapse: collapse; background: #191c1f; border: 1px solid #524439; }
+    .data-table th { padding: 12px 16px; text-align: left; font-size: 11px; font-weight: 700; color: #d8c3b4; text-transform: uppercase; letter-spacing: .5px; border-bottom: 1px solid #524439; background: #1d2023; }
+    .data-table td { padding: 12px 16px; font-size: 13px; border-bottom: 1px solid rgba(82,68,57,0.3); vertical-align: middle; }
+    .data-table tr:hover td { background: rgba(255,255,255,.02); }
+  </style>
+</head>
+
+<body class="bg-background font-body-md text-on-background">
+
+  <!-- ═══════════ LOGIN OVERLAY ═══════════ -->
+  <div id="admin-auth" class="hidden fixed inset-0 bg-background z-[999] flex items-center justify-center">
+    <div class="w-full max-w-md p-10 border border-outline-variant/30 bg-surface-container-low">
+      <div class="flex items-center gap-3 mb-8">
+        <img src="img/logo_pizzahouseclub.svg" alt="PHC" class="h-12 w-auto" />
+        <div>
+          <div class="font-headline-sm text-headline-sm text-primary uppercase tracking-wider">Pizza House</div>
+          <div class="text-xs text-on-surface-variant uppercase tracking-widest">Admin Portal</div>
+        </div>
+      </div>
+
+      <form onsubmit="adminLogin(event)" class="flex flex-col gap-4">
+        <div>
+          <label class="block text-xs uppercase tracking-widest text-on-surface-variant mb-1 font-bold">Usuario</label>
+          <input id="admin-login-email" type="text" value="admin" placeholder="admin" autocomplete="username"
+            class="w-full bg-surface border border-outline-variant/30 p-3 text-sm text-on-surface focus:border-primary outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs uppercase tracking-widest text-on-surface-variant mb-1 font-bold">Contraseña</label>
+          <input id="admin-login-password" type="password" value="123456" placeholder="123456" autocomplete="current-password"
+            class="w-full bg-surface border border-outline-variant/30 p-3 text-sm text-on-surface focus:border-primary outline-none" />
+          <div class="text-[11px] text-primary/80 mt-1 font-bold tracking-wide">💡 Credenciales por defecto: admin / 123456</div>
+        </div>
+        <div id="admin-login-error" class="hidden text-xs text-error font-bold py-2 px-3 bg-error-container/20"></div>
+        <button type="submit" class="btn-admin primary py-4 mt-2 text-sm">Ingresar al Dashboard</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ═══════════ MAIN LAYOUT ═══════════ -->
+  <div id="admin-layout" class="hidden">
+
+    <!-- ═══════════ SIDEBAR ═══════════ -->
+    <aside id="sidebar" class="fixed left-0 top-0 h-full w-72 bg-surface-container-low z-50 flex flex-col border-r border-outline-variant/10">
+      <div class="p-8 mb-4 flex items-center gap-3">
+        <img alt="Logo" class="h-10 w-auto object-contain" src="img/logo_pizzahouseclub.svg" />
+        <span class="font-headline-sm text-headline-sm text-primary tracking-tight">Pizza House</span>
+      </div>
+      
+      <nav class="flex-1 px-4 space-y-1" id="sidebar-nav">
+        <a class="nav-item flex items-center px-4 py-3 rounded-none transition-all group bg-primary-container text-on-primary-container font-bold shadow-sm cursor-pointer" data-page="dashboard" onclick="navigateTo('dashboard')">
+          <span class="material-symbols-outlined mr-4">dashboard</span>
+          <span class="font-label-md text-label-md uppercase tracking-wider">Dashboard</span>
+        </a>
+        <a class="nav-item flex items-center px-4 py-3 rounded-none text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group cursor-pointer" data-page="orders" onclick="navigateTo('orders')">
+          <span class="material-symbols-outlined mr-4 group-hover:text-primary">reorder</span>
+          <span class="font-label-md text-label-md uppercase tracking-wider">Pedidos</span>
+          <span class="nav-badge ml-auto bg-primary text-on-primary text-[10px] px-2 py-0.5 font-bold" data-pending style="display:none;">0</span>
+        </a>
+        <a class="nav-item flex items-center px-4 py-3 rounded-none text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group cursor-pointer" data-page="pos" onclick="navigateTo('pos')">
+          <span class="material-symbols-outlined mr-4 group-hover:text-primary">point_of_sale</span>
+          <span class="font-label-md text-label-md uppercase tracking-wider">POS / Caja</span>
+        </a>
+        <a class="nav-item flex items-center px-4 py-3 rounded-none text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group cursor-pointer" data-page="menu" onclick="navigateTo('menu')">
+          <span class="material-symbols-outlined mr-4 group-hover:text-primary">restaurant_menu</span>
+          <span class="font-label-md text-label-md uppercase tracking-wider">Menú</span>
+        </a>
+        <a class="nav-item flex items-center px-4 py-3 rounded-none text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group cursor-pointer" data-page="inventory" onclick="navigateTo('inventory')">
+          <span class="material-symbols-outlined mr-4 group-hover:text-primary">inventory_2</span>
+          <span class="font-label-md text-label-md uppercase tracking-wider">Inventario</span>
+        </a>
+        <a class="nav-item flex items-center px-4 py-3 rounded-none text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group cursor-pointer" data-page="staff" onclick="navigateTo('staff')">
+          <span class="material-symbols-outlined mr-4 group-hover:text-primary">group</span>
+          <span class="font-label-md text-label-md uppercase tracking-wider">Meseros</span>
+        </a>
+        <a class="nav-item flex items-center px-4 py-3 rounded-none text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group cursor-pointer" data-page="qrcodes" onclick="navigateTo('qrcodes')">
+          <span class="material-symbols-outlined mr-4 group-hover:text-primary">qr_code</span>
+          <span class="font-label-md text-label-md uppercase tracking-wider">QR Mesas</span>
+        </a>
+        <a class="nav-item flex items-center px-4 py-3 rounded-none text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group cursor-pointer" data-page="finance" onclick="navigateTo('finance')">
+          <span class="material-symbols-outlined mr-4 group-hover:text-primary">payments</span>
+          <span class="font-label-md text-label-md uppercase tracking-wider">Finanzas</span>
+        </a>
+        <a class="nav-item flex items-center px-4 py-3 rounded-none text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group cursor-pointer" data-page="settings" onclick="navigateTo('settings')">
+          <span class="material-symbols-outlined mr-4 group-hover:text-primary">settings</span>
+          <span class="font-label-md text-label-md uppercase tracking-wider">Configuración</span>
+        </a>
+        <a class="nav-item flex items-center px-4 py-3 rounded-none text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group cursor-pointer" onclick="window.open('kitchen.html','_blank')">
+          <span class="material-symbols-outlined mr-4 group-hover:text-primary">skillet</span>
+          <span class="font-label-md text-label-md uppercase tracking-wider">Cocina ↗</span>
+        </a>
+        <a class="nav-item flex items-center px-4 py-3 rounded-none text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group cursor-pointer" onclick="window.open('waiter.html','_blank')">
+          <span class="material-symbols-outlined mr-4 group-hover:text-primary">table_restaurant</span>
+          <span class="font-label-md text-label-md uppercase tracking-wider">Mesero ↗</span>
+        </a>
+      </nav>
+
+      <div class="px-4 py-5 border-t border-outline-variant/10 flex items-center gap-3">
+        <div class="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-on-primary font-bold text-sm" id="sidebar-user-initial">A</div>
+        <div>
+          <div class="text-sm font-bold text-on-surface" id="sidebar-user-name">Admin</div>
+          <div class="text-xs text-primary uppercase tracking-wide" id="sidebar-user-role">admin</div>
+        </div>
+        <button onclick="adminLogout()" class="ml-auto text-on-surface-variant hover:text-primary text-lg" title="Cerrar sesión">🚪</button>
+      </div>
+    </aside>
+
+    <!-- ═══════════ MAIN VIEW ═══════════ -->
+    <div class="pl-72">
+      
+      <!-- Topbar -->
+      <header class="fixed top-0 left-72 right-0 h-20 bg-surface/80 backdrop-blur-xl border-b border-outline-variant/10 z-40 flex items-center justify-between px-8">
+        <div class="flex items-center gap-4">
+          <h1 class="font-headline-sm text-headline-sm text-on-surface uppercase tracking-tight" id="admin-page-title">📊 Dashboard</h1>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <div id="bcv-rate-widget" class="px-4 py-2 bg-surface-container border border-outline-variant/30 text-primary font-label-md text-label-md tracking-wider text-sm cursor-pointer" onclick="navigateTo('settings')">
+            🇻🇪 BCV: <strong>Bs. --</strong>
+          </div>
+          <div id="admin-date" class="text-xs text-on-surface-variant font-bold uppercase"></div>
+          <button onclick="location.reload()" class="text-on-surface-variant hover:text-primary transition-colors">
+            <span class="material-symbols-outlined">refresh</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Container -->
+      <main class="relative pt-20 min-h-screen bg-background">
+        
+        <!-- ══════════ PAGE: DASHBOARD ══════════ -->
+        <div id="page-dashboard" class="admin-page active">
+          <div id="alerts-list" class="alert-list px-8 pt-6"></div>
+          
+          <!-- Hero Top KPI Section -->
+          <div class="px-8 pt-4 pb-16 grid grid-cols-12 gap-gutter relative z-10">
+            
+            <!-- Summary Box -->
+            <div class="col-span-12 lg:col-span-4 flex flex-col justify-between p-8 bg-surface-container-high relative">
+              <div class="absolute inset-0 bg-gradient-to-br from-surface-bright/10 to-transparent pointer-events-none"></div>
+              <div>
+                <h2 class="font-headline-lg text-headline-lg text-primary mb-2 tracking-tighter">Business<br />Overview</h2>
+                <p class="font-body-md text-body-md text-on-surface-variant max-w-xs">Métricas de desempeño en vivo para el turno actual. @pizzahouseclub</p>
+              </div>
+              <div class="mt-10 flex gap-4">
+                <button class="btn-admin primary px-6 py-4" onclick="navigateTo('finance')">Reportes Financieros</button>
+                <button class="btn-admin secondary px-6 py-4 border border-tertiary-fixed text-tertiary-fixed hover:bg-tertiary-fixed hover:text-on-tertiary-fixed" onclick="navigateTo('settings')">Ajustes</button>
+              </div>
+            </div>
+
+            <!-- KPI Grid -->
+            <div class="col-span-12 lg:col-span-8 grid grid-cols-2 gap-unit">
+              
+              <!-- Revenue -->
+              <div class="bg-surface-container p-8 flex flex-col justify-between group hover:bg-surface-container-highest transition-colors duration-500 relative overflow-hidden">
+                <div class="flex justify-between items-start mb-10">
+                  <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest">Ventas del Día</span>
+                  <div class="flex items-center gap-1 text-primary">
+                    <span class="material-symbols-outlined text-[16px]">trending_up</span>
+                  </div>
+                </div>
+                <div>
+                  <div class="font-display-lg text-display-lg text-on-surface tracking-tighter mb-1 text-4xl" id="kpi-revenue-val">$0.00</div>
+                  <div class="font-body-md text-body-md text-on-surface-variant text-sm" id="kpi-revenue-bs">Bs. 0.00</div>
+                </div>
+                <svg class="absolute bottom-0 left-0 w-full h-16 opacity-20 group-hover:opacity-40 transition-opacity pointer-events-none" preserveAspectRatio="none" viewBox="0 0 100 30" fill="#ffb77b">
+                  <path d="M0 30 L0 25 L10 20 L20 28 L30 15 L40 22 L50 10 L60 18 L70 5 L80 12 L90 2 L100 8 L100 30 Z"/>
+                </svg>
+              </div>
+
+              <!-- Orders -->
+              <div class="bg-surface-container p-8 flex flex-col justify-between group hover:bg-surface-container-highest transition-colors duration-500">
+                <div class="flex justify-between items-start mb-10">
+                  <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest">Pedidos Hoy</span>
+                  <span class="material-symbols-outlined text-outline-variant">receipt_long</span>
+                </div>
+                <div>
+                  <div class="font-display-lg text-display-lg text-on-surface tracking-tighter text-4xl" id="kpi-orders-val">0</div>
+                  <div class="font-body-md text-body-md text-on-surface-variant mt-2 flex items-center gap-2 text-sm">
+                    <span class="w-2 h-2 rounded-full bg-primary inline-block"></span> <span id="kpi-dinein-count">0</span> Salón
+                    <span class="w-2 h-2 rounded-full bg-surface-bright inline-block ml-3"></span> <span id="kpi-delivery-count">0</span> Delivery
+                  </div>
+                </div>
+              </div>
+
+              <!-- Ticket Time -->
+              <div class="bg-surface-container p-8 flex flex-col justify-between group hover:bg-surface-container-highest transition-colors duration-500">
+                <div class="flex justify-between items-start mb-10">
+                  <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest">Tiempo Promedio</span>
+                  <div class="flex items-center gap-1 text-primary">
+                    <span class="material-symbols-outlined text-[16px]">timer</span>
+                  </div>
+                </div>
+                <div>
+                  <div class="font-display-lg text-display-lg text-on-surface tracking-tighter text-4xl">18<span class="text-2xl text-on-surface-variant">m</span></div>
+                  <div class="w-full h-1 bg-surface-bright mt-4">
+                    <div class="h-full bg-primary" style="width: 60%"></div>
+                  </div>
+                  <div class="text-xs text-on-surface-variant mt-2 text-right">Target: 15m</div>
+                </div>
+              </div>
+
+              <!-- Table Occupancy -->
+              <div class="bg-surface-container p-8 flex flex-col justify-between group hover:bg-surface-container-highest transition-colors duration-500">
+                <div class="flex justify-between items-start mb-10">
+                  <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest">Ocupación Mesas</span>
+                  <span class="material-symbols-outlined text-outline-variant">table_restaurant</span>
+                </div>
+                <div class="flex items-end justify-between">
+                  <div class="font-display-lg text-display-lg text-on-surface tracking-tighter text-4xl" id="kpi-occupancy-val">0<span class="text-2xl text-on-surface-variant">%</span></div>
+                  <div class="relative w-14 h-14">
+                    <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+                      <path class="text-surface-bright" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3"></path>
+                      <path class="text-primary" id="kpi-occupancy-donut" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="0, 100" stroke-width="3"></path>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Analytics + Table Map + Recent Orders -->
+          <div class="px-8 pb-24 grid grid-cols-12 gap-gutter relative z-10">
+            
+            <div class="col-span-12 xl:col-span-8 flex flex-col gap-10">
+              
+              <!-- Charts -->
+              <div class="grid grid-cols-2 gap-6">
+                <div class="bg-surface-container-low border border-outline-variant/20 p-6">
+                  <div class="font-label-md text-label-md text-on-surface uppercase tracking-wider mb-4">📈 Ventas 7 Días</div>
+                  <div class="chart-canvas-wrap"><canvas id="chart-sales"></canvas></div>
+                </div>
+                <div class="bg-surface-container-low border border-outline-variant/20 p-6">
+                  <div class="font-label-md text-label-md text-on-surface uppercase tracking-wider mb-4">🏆 Más Vendidos</div>
+                  <div class="chart-canvas-wrap"><canvas id="chart-products"></canvas></div>
+                </div>
+              </div>
+
+              <!-- Live Table Map -->
+              <div class="bg-surface-container-low border border-outline-variant/20 p-8">
+                <div class="flex justify-between items-end mb-6">
+                  <div>
+                    <h3 class="font-headline-md text-headline-md text-on-surface mb-1">Mapa de Mesas</h3>
+                    <p class="font-label-md text-label-md text-on-surface-variant uppercase tracking-widest text-xs">Salón Principal · 20 Mesas</p>
+                  </div>
+                  <span class="px-3 py-1 bg-surface-bright text-primary font-label-sm text-label-sm uppercase text-xs">En Vivo</span>
+                </div>
+                <div id="live-table-map-grid" class="grid grid-cols-4 md:grid-cols-5 gap-3"></div>
+              </div>
+
+              <!-- Recent Orders -->
+              <div class="bg-surface-container-low border border-outline-variant/20 p-6">
+                <div class="flex justify-between items-center mb-6 pb-4 border-b border-outline-variant/20">
+                  <span class="font-label-md text-label-md text-on-surface uppercase tracking-wider">📋 Pedidos Recientes</span>
+                  <button class="btn-admin secondary text-xs" onclick="navigateTo('orders')">Ver todos →</button>
+                </div>
+                <div id="recent-orders-list"></div>
+              </div>
+
+            </div>
+
+            <!-- Right: Quick Operations -->
+            <div class="col-span-12 xl:col-span-4 flex flex-col gap-6">
+              <div class="bg-surface-container p-8 border border-outline-variant/20">
+                <h3 class="font-headline-sm text-headline-sm text-on-surface mb-6">Operaciones Rápidas</h3>
+                <div class="flex flex-col gap-3">
+                  <button class="bg-surface-container-high p-4 flex items-center gap-4 hover:bg-surface-bright transition-colors border border-outline-variant/10 text-left" onclick="navigateTo('qrcodes')">
+                    <span class="material-symbols-outlined text-primary text-2xl">qr_code_2</span>
+                    <span class="font-label-md text-label-md text-on-surface uppercase tracking-wider">Generar QR Mesas</span>
+                  </button>
+                  <button class="bg-surface-container-high p-4 flex items-center gap-4 hover:bg-surface-bright transition-colors border border-outline-variant/10 text-left" onclick="navigateTo('settings')">
+                    <span class="material-symbols-outlined text-primary text-2xl">currency_exchange</span>
+                    <span class="font-label-md text-label-md text-on-surface uppercase tracking-wider">Actualizar Tasa BCV</span>
+                  </button>
+                  <button class="bg-surface-container-high p-4 flex items-center gap-4 hover:bg-surface-bright transition-colors border border-outline-variant/10 text-left" onclick="navigateTo('finance')">
+                    <span class="material-symbols-outlined text-primary text-2xl">download</span>
+                    <span class="font-label-md text-label-md text-on-surface uppercase tracking-wider">Reportes & Finanzas</span>
+                  </button>
+                  <button class="bg-surface-container-high p-4 flex items-center gap-4 hover:bg-surface-bright transition-colors border border-outline-variant/10 text-left" onclick="navigateTo('menu')">
+                    <span class="material-symbols-outlined text-primary text-2xl">restaurant_menu</span>
+                    <span class="font-label-md text-label-md text-on-surface uppercase tracking-wider">Administrar Platos</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ══════════ PAGE: ORDERS ══════════ -->
+        <div id="page-orders" class="admin-page px-8 py-10">
+          <div class="flex items-center justify-between mb-8 pb-4 border-b border-outline-variant/20">
+            <div>
+              <h2 class="font-headline-lg text-headline-lg text-primary">Gestión de Pedidos</h2>
+              <div id="orders-total-sum" class="text-sm font-bold text-on-surface-variant mt-1"></div>
+            </div>
+            <button class="btn-admin primary" onclick="navigateTo('pos')">+ Nuevo Pedido (POS)</button>
+          </div>
+
+          <!-- Toolbar Filters -->
+          <div class="flex flex-wrap gap-4 mb-6 p-4 bg-surface-container border border-outline-variant/20 items-center justify-between">
+            <div class="flex flex-wrap gap-4 items-center">
+              <input id="orders-search" type="text" placeholder="Buscar por ID o cliente..." class="bg-surface border border-outline-variant/30 px-4 py-2 text-sm text-on-surface outline-none focus:border-primary w-64" oninput="renderOrdersTable()" />
+              
+              <select id="orders-status-filter" class="bg-surface border border-outline-variant/30 px-3 py-2 text-xs font-bold text-on-surface outline-none" onchange="renderOrdersTable()">
+                <option value="all">Todos los Estados</option>
+                <option value="pending">⏳ Pendientes</option>
+                <option value="preparing">👨‍🍳 En Preparación</option>
+                <option value="ready">🔔 Listos</option>
+                <option value="on_way">🛵 En Camino</option>
+                <option value="delivered">✅ Entregados</option>
+                <option value="cancelled">❌ Cancelados</option>
+              </select>
+
+              <select id="orders-pay-filter" class="bg-surface border border-outline-variant/30 px-3 py-2 text-xs font-bold text-on-surface outline-none" onchange="renderOrdersTable()">
+                <option value="all">Todos los Pagos</option>
+                <option value="pending">🟡 Pendiente</option>
+                <option value="approved">🟢 Aprobado</option>
+                <option value="rejected">🔴 Rechazado</option>
+              </select>
+
+              <input id="orders-date-filter" type="date" class="bg-surface border border-outline-variant/30 px-3 py-2 text-xs font-bold text-on-surface outline-none" onchange="renderOrdersTable()" />
+            </div>
+
+            <button class="btn-admin secondary text-xs" onclick="renderOrdersTable()">🔄 Refrescar</button>
+          </div>
+
+          <!-- Orders Table -->
+          <div class="overflow-x-auto">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Pedido</th>
+                  <th>Cliente</th>
+                  <th>Productos</th>
+                  <th>Total</th>
+                  <th>Pago</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="orders-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ══════════ PAGE: MENU ══════════ -->
+        <div id="page-menu" class="admin-page px-8 py-10">
+          <div class="flex items-center justify-between mb-8 pb-4 border-b border-outline-variant/20">
+            <div>
+              <h2 class="font-headline-lg text-headline-lg text-primary">Catálogo de Platos & Menú</h2>
+              <p class="text-sm text-on-surface-variant mt-1">Activa, desactiva o repón stock de los platos de Pizza House Club.</p>
+            </div>
+            <div class="flex gap-3">
+              <button class="btn-admin secondary" onclick="resetDailySoldCounts()">🔄 Reiniciar Ventas Hoy</button>
+              <button class="btn-admin primary" onclick="openAddProduct()">+ Nuevo Producto</button>
+            </div>
+          </div>
+
+          <!-- Filter bar -->
+          <div class="flex flex-wrap gap-4 mb-8 p-4 bg-surface-container border border-outline-variant/20 items-center justify-between">
+            <div class="flex gap-4 items-center">
+              <input id="menu-search" type="text" placeholder="Buscar pizza o plato..." class="bg-surface border border-outline-variant/30 px-4 py-2 text-sm text-on-surface outline-none focus:border-primary w-64" oninput="renderMenuGrid()" />
+              <select id="menu-cat-filter" class="bg-surface border border-outline-variant/30 px-3 py-2 text-xs font-bold text-on-surface outline-none" onchange="renderMenuGrid()">
+                <option value="all">Todas las Categorías</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="menu-products-grid" class="menu-grid"></div>
+        </div>
+
+        <!-- ══════════ PAGE: INVENTORY ══════════ -->
+        <div id="page-inventory" class="admin-page px-8 py-10">
+          <div class="flex items-center justify-between mb-6 pb-4 border-b border-outline-variant/20">
+            <div>
+              <h2 class="font-headline-lg text-headline-lg text-primary">Inventario & Control de Insumos</h2>
+              <p class="text-sm text-on-surface-variant mt-1">Control de insumos, recetas (escandallo), compras, mermas y rentabilidad.</p>
+            </div>
+          </div>
+
+          <!-- Inventory Subtabs Navigation -->
+          <div class="flex flex-wrap gap-2 mb-8 p-3 bg-surface-container border border-outline-variant/20">
+            <button class="btn-admin primary inv-tab-btn" data-inv-tab="ingredients" onclick="switchInvTab('ingredients')">📦 Insumos (Stock)</button>
+            <button class="btn-admin secondary inv-tab-btn" data-inv-tab="recipes" onclick="switchInvTab('recipes')">🍕 Recetas / Escandallo</button>
+            <button class="btn-admin secondary inv-tab-btn" data-inv-tab="suppliers" onclick="switchInvTab('suppliers')">🚚 Proveedores</button>
+            <button class="btn-admin secondary inv-tab-btn" data-inv-tab="purchases" onclick="switchInvTab('purchases')">🧾 Compras</button>
+            <button class="btn-admin secondary inv-tab-btn" data-inv-tab="waste" onclick="switchInvTab('waste')">🗑️ Mermas</button>
+            <button class="btn-admin secondary inv-tab-btn" data-inv-tab="reports" onclick="switchInvTab('reports')">📈 Rentabilidad</button>
+            <button class="btn-admin secondary inv-tab-btn" data-inv-tab="daily" onclick="switchInvTab('daily')">📋 Conteo Diario</button>
+          </div>
+
+          <!-- TAB 1: INGREDIENTS -->
+          <div id="inv-tab-ingredients" class="inv-tab-panel">
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="font-headline-sm text-headline-sm text-on-surface">Lista de Insumos en Stock</h3>
+              <button class="btn-admin primary" onclick="openAddIngredient()">+ Nuevo Insumo</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Insumo</th>
+                    <th>Unidad</th>
+                    <th>Stock Actual</th>
+                    <th>Mínimo</th>
+                    <th>Costo ($)</th>
+                    <th>Proveedor</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="ingredients-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TAB 2: RECIPES -->
+          <div id="inv-tab-recipes" class="inv-tab-panel" style="display:none;">
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="font-headline-sm text-headline-sm text-on-surface">Escandallo de Platos</h3>
+              <input id="recipes-search" type="text" placeholder="Buscar plato..." class="bg-surface border border-outline-variant/30 px-4 py-2 text-sm text-on-surface outline-none focus:border-primary w-64" oninput="renderRecipesPage()" />
+            </div>
+            <div id="recipes-list"></div>
+          </div>
+
+          <!-- TAB 3: SUPPLIERS -->
+          <div id="inv-tab-suppliers" class="inv-tab-panel" style="display:none;">
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="font-headline-sm text-headline-sm text-on-surface">Directorio de Proveedores</h3>
+              <button class="btn-admin primary" onclick="openAddSupplier()">+ Nuevo Proveedor</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Proveedor</th>
+                    <th>Categoría</th>
+                    <th>Teléfono</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="suppliers-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TAB 4: PURCHASES -->
+          <div id="inv-tab-purchases" class="inv-tab-panel" style="display:none;">
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="font-headline-sm text-headline-sm text-on-surface">Historial de Compras</h3>
+              <button class="btn-admin primary" onclick="openRegisterPurchase()">+ Registrar Compra</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Insumo</th>
+                    <th>Cantidad</th>
+                    <th>Costo/U ($)</th>
+                    <th>Total ($)</th>
+                    <th>Proveedor</th>
+                    <th>Nota</th>
+                  </tr>
+                </thead>
+                <tbody id="purchases-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TAB 5: WASTE -->
+          <div id="inv-tab-waste" class="inv-tab-panel" style="display:none;">
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="font-headline-sm text-headline-sm text-on-surface">Registro de Mermas / Desperdicio</h3>
+              <button class="btn-admin primary" onclick="openRegisterWaste()">+ Registrar Merma</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Insumo</th>
+                    <th>Cantidad</th>
+                    <th>Motivo</th>
+                  </tr>
+                </thead>
+                <tbody id="waste-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TAB 6: REPORTS / PROFITABILITY -->
+          <div id="inv-tab-reports" class="inv-tab-panel" style="display:none;">
+            <div class="mb-4">
+              <h3 class="font-headline-sm text-headline-sm text-on-surface">Rentabilidad por Plato (Margen Teórico)</h3>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Plato</th>
+                    <th>Precio Venta ($)</th>
+                    <th>Costo Receta ($)</th>
+                    <th>Margen Ganancia ($)</th>
+                    <th>Margen (%)</th>
+                  </tr>
+                </thead>
+                <tbody id="profitability-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TAB 7: DAILY INVENTORY COUNT -->
+          <div id="inv-tab-daily" class="inv-tab-panel" style="display:none;">
+            <div class="flex justify-between items-center mb-4">
+              <div class="flex items-center gap-3">
+                <h3 class="font-headline-sm text-headline-sm text-on-surface">Conteo Diario de Insumos</h3>
+                <input id="inventory-date" type="date" class="bg-surface border border-outline-variant/30 px-3 py-2 text-xs font-bold text-on-surface outline-none" onchange="renderInventoryPage()" />
+              </div>
+              <button class="btn-admin primary" onclick="addInsumo()">+ Nuevo Insumo</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Insumo</th>
+                    <th>Comencé</th>
+                    <th>Agregué</th>
+                    <th>Disponible</th>
+                    <th>Terminé</th>
+                    <th>Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="inventory-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ══════════ PAGE: STAFF ══════════ -->
+        <div id="page-staff" class="admin-page px-8 py-10">
+          <div class="flex items-center justify-between mb-8 pb-4 border-b border-outline-variant/20">
+            <div>
+              <h2 class="font-headline-lg text-headline-lg text-primary">Equipo de Meseros</h2>
+              <p class="text-sm text-on-surface-variant mt-1">Control de acceso PIN y desempeño por mesa.</p>
+            </div>
+            <button class="btn-admin primary" onclick="openAddWaiter()">+ Agregar Mesero</button>
+          </div>
+
+          <div class="overflow-x-auto mb-12">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Mesero</th>
+                  <th>Rol</th>
+                  <th>PIN</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="staff-table-body"></tbody>
+            </table>
+          </div>
+
+          <h3 class="font-headline-md text-headline-md text-on-surface mb-4">Desempeño en Turno</h3>
+          <div class="overflow-x-auto">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Mesero</th>
+                  <th>Pedidos</th>
+                  <th>Ventas ($)</th>
+                  <th>Ticket Prom.</th>
+                  <th>Tiempo Atención</th>
+                </tr>
+              </thead>
+              <tbody id="staff-perf-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ══════════ PAGE: QR CODES ══════════ -->
+        <div id="page-qrcodes" class="admin-page px-8 py-10">
+          <div class="flex items-center justify-between mb-8 pb-4 border-b border-outline-variant/20">
+            <div>
+              <h2 class="font-headline-lg text-headline-lg text-primary">Códigos QR de Mesas</h2>
+              <p class="text-sm text-on-surface-variant mt-1">Imprime los códigos QR para que los clientes escaneen en sus mesas.</p>
+            </div>
+            <button class="btn-admin primary" onclick="window.print()">🖨️ Imprimir Todos los QRs</button>
+          </div>
+
+          <div id="qr-grid" class="grid grid-cols-2 md:grid-cols-4 gap-6"></div>
+        </div>
+
+        <!-- ══════════ PAGE: FINANCE ══════════ -->
+        <div id="page-finance" class="admin-page px-8 py-10">
+          <div class="flex items-center justify-between mb-8 pb-4 border-b border-outline-variant/20">
+            <div>
+              <h2 class="font-headline-lg text-headline-lg text-primary">Finanzas & Gastos</h2>
+              <p class="text-sm text-on-surface-variant mt-1">Control de flujo de caja, ingresos y egresos.</p>
+            </div>
+            <div class="flex gap-3">
+              <button class="btn-admin secondary" onclick="exportExpenses()">📥 Exportar Gastos</button>
+              <button class="btn-admin primary" onclick="openAddExpense()">+ Registrar Gasto</button>
+            </div>
+          </div>
+
+          <div class="flex gap-2 mb-6" id="finance-period-buttons">
+            <button class="btn-admin secondary" onclick="setFinancePeriod('day')">Hoy</button>
+            <button class="btn-admin secondary" onclick="setFinancePeriod('week')">Esta Semana</button>
+            <button class="btn-admin primary" onclick="setFinancePeriod('month')">Este Mes</button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Concepto / Proveedor</th>
+                  <th>Categoría</th>
+                  <th>Monto ($)</th>
+                  <th>Método</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="finance-expenses-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ══════════ PAGE: SETTINGS ══════════ -->
+        <div id="page-settings" class="admin-page px-8 py-10">
+          <div class="flex items-center justify-between mb-8 pb-4 border-b border-outline-variant/20">
+            <div>
+              <h2 class="font-headline-lg text-headline-lg text-primary">Configuración del Sistema</h2>
+              <p class="text-sm text-on-surface-variant mt-1">Parámetros de Pizza House Club, tasa BCV y datos de pago.</p>
+            </div>
+          </div>
+
+          <div id="settings-content" class="max-w-3xl flex flex-col gap-6"></div>
+        </div>
+
+        <!-- ══════════ EXTRA PAGES (ANALYTICS, POS, ETC.) ══════════ -->
+        <div id="page-analytics" class="admin-page px-8 py-10">
+          <h2 class="font-headline-lg text-headline-lg text-primary mb-6">Analíticas Detalladas</h2>
+          <div id="analytics-kpi-grid" class="kpi-grid mb-6"></div>
+          <div class="grid grid-cols-2 gap-6">
+            <div class="chart-canvas-wrap bg-surface-container p-4"><canvas id="chart-paymethods"></canvas></div>
+            <div class="chart-canvas-wrap bg-surface-container p-4"><canvas id="chart-deliverytimes"></canvas></div>
+          </div>
+        </div>
+
+        <!-- ══════════ PAGE: POS ══════════ -->
+        <div id="page-pos" class="admin-page px-8 py-10">
+          <div class="flex items-center justify-between mb-8 pb-4 border-b border-outline-variant/20">
+            <div>
+              <h2 class="font-headline-lg text-headline-lg text-primary">Punto de Venta (POS) / Caja</h2>
+              <p class="text-sm text-on-surface-variant mt-1">Crea pedidos directos de mostrador, pick-up o delivery.</p>
+            </div>
+          </div>
+          <div id="pos-content"></div>
+        </div>
+        <div id="page-kitchen" class="admin-page px-8 py-10"></div>
+        <div id="page-users" class="admin-page px-8 py-10"></div>
+        <div id="page-reviews" class="admin-page px-8 py-10"></div>
+        <div id="page-support" class="admin-page px-8 py-10"></div>
+        <div id="page-customize" class="admin-page px-8 py-10"></div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ══════════ MODALS ══════════ -->
+
+  <!-- Generic Admin Modal -->
+  <div id="admin-modal" class="modal-overlay" onclick="if(event.target===this)closeAdminModal()">
+    <div class="modal-box" id="admin-modal-content"></div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal" class="modal-overlay">
+    <div class="modal-box text-center max-w-sm">
+      <div id="confirm-modal-icon" class="text-5xl mb-4">⚠️</div>
+      <div id="confirm-modal-msg" class="text-sm font-bold text-on-surface mb-6"></div>
+      <div class="flex gap-3 justify-center">
+        <button id="confirm-modal-cancel" class="btn-admin secondary px-6" onclick="document.getElementById('confirm-modal').classList.remove('open')">Cancelar</button>
+        <button id="confirm-modal-btn" class="btn-admin primary px-6">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Modal Form -->
+  <div id="product-modal" class="modal-overlay" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="modal-box">
+      <h3 id="product-form-title" class="font-headline-sm text-headline-sm text-primary mb-6">➕ Producto</h3>
+      <form id="product-form" onsubmit="event.preventDefault(); saveProduct();" class="flex flex-col gap-4">
+        <div>
+          <label class="block text-xs uppercase tracking-widest text-on-surface-variant mb-1 font-bold">Nombre del Plato</label>
+          <input id="pf-name" type="text" class="w-full bg-surface border border-outline-variant/30 p-3 text-sm text-on-surface outline-none focus:border-primary" required />
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs uppercase tracking-widest text-on-surface-variant mb-1 font-bold">Categoría</label>
+            <input id="pf-cat" type="text" list="pf-cat-list" class="w-full bg-surface border border-outline-variant/30 p-3 text-sm text-on-surface outline-none focus:border-primary" required />
+            <datalist id="pf-cat-list">
+              <option value="Pizzas Especiales PHC">
+              <option value="Pizzas Tradicionales">
+              <option value="Club House & Burgers">
+              <option value="Alitas & Ribs BBQ">
+              <option value="Entradas & Calzones">
+              <option value="Pastas & Lasagnas">
+              <option value="Bebidas & Cervezas">
+              <option value="Postres Artesanales">
+            </datalist>
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-widest text-on-surface-variant mb-1 font-bold">Emoji</label>
+            <input id="pf-emoji" type="text" value="🍕" class="w-full bg-surface border border-outline-variant/30 p-3 text-sm text-on-surface outline-none focus:border-primary" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs uppercase tracking-widest text-on-surface-variant mb-1 font-bold">Precio ($)</label>
+            <input id="pf-price" type="number" step="0.01" min="0" class="w-full bg-surface border border-outline-variant/30 p-3 text-sm text-on-surface outline-none focus:border-primary" required />
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-widest text-on-surface-variant mb-1 font-bold">Costo ($)</label>
+            <input id="pf-cost" type="number" step="0.01" min="0" class="w-full bg-surface border border-outline-variant/30 p-3 text-sm text-on-surface outline-none focus:border-primary" />
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-widest text-on-surface-variant mb-1 font-bold">Stock Diario</label>
+            <input id="pf-stock" type="number" min="0" value="50" class="w-full bg-surface border border-outline-variant/30 p-3 text-sm text-on-surface outline-none focus:border-primary" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs uppercase tracking-widest text-on-surface-variant mb-1 font-bold">Descripción</label>
+          <textarea id="pf-desc" rows="3" class="w-full bg-surface border border-outline-variant/30 p-3 text-sm text-on-surface outline-none focus:border-primary"></textarea>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="pf-popular" type="checkbox" class="accent-[#ffb77b]" />
+          <label for="pf-popular" class="text-xs uppercase tracking-wider font-bold">Destacar como Popular ⭐</label>
+        </div>
+        <div class="flex gap-3 justify-end mt-4">
+          <button type="button" class="btn-admin secondary" onclick="document.getElementById('product-modal').classList.remove('open')">Cancelar</button>
+          <button type="submit" class="btn-admin primary">Guardar Plato</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+
+  <!-- Expense Modal Form -->
+  <div id="expense-modal" class="modal-overlay" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="modal-box max-w-sm">
+      <h3 id="expense-form-title" class="font-headline-sm text-headline-sm text-primary mb-6">💰 Registrar Gasto</h3>
+      <form id="expense-form" onsubmit="event.preventDefault(); saveExpense();" class="flex flex-col gap-4">
+        <div>
+          <label class="block text-xs uppercase tracking-widest text-on-surface-variant mb-1 font-bold">Concepto</label>
+          <input id="ef-desc" type="text" placeholder="Ej: Compra de queso mozzarella" class="w-full bg-surface border border-outline-variant/30 p-3 text-sm text-on-surface outline-none focus:border-primary" required />
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs uppercase tracking-widest text-on-surface-variant mb-1 font-bold">Monto ($)</label>
+            <input id="ef-amount" type="number" step="0.01" min="0" class="w-full bg-surface border border-outline-variant/30 p-3 text-sm text-on-surface outline-none focus:border-primary" required />
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-widest text-on-surface-variant mb-1 font-bold">Categoría</label>
+            <select id="ef-cat" class="w-full bg-surface border border-outline-variant/30 p-3 text-sm text-on-surface outline-none focus:border-primary">
+              <option value="materia_prima">Materia Prima</option>
+              <option value="servicios">Servicios</option>
+              <option value="nomina">Nómina</option>
+              <option value="mantenimiento">Mantenimiento</option>
+              <option value="otros">Otros</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex gap-3 justify-end mt-4">
+          <button type="button" class="btn-admin secondary" onclick="document.getElementById('expense-modal').classList.remove('open')">Cancelar</button>
+          <button type="submit" class="btn-admin primary">Guardar Gasto</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/qrcode.min.js"></script>
+  <script>
+    const _adminDateEl = document.getElementById('admin-date');
+    if (_adminDateEl) {
+      const d = new Date();
+      _adminDateEl.textContent = d.toLocaleDateString('es-VE', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+    }
+  </script>
+  <script type="module" src="js/main-admin.js"></script>
 </body>
 </html>

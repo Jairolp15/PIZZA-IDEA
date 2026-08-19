@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>BOCADOS MESERO</title>
-  <link rel="icon" type="image/jpeg" href="logo_bocados.jpg" />
-  <meta name="theme-color" content="#FF416C" />
+  <title>PIZZA HOUSE CLUB · Mesero</title>
+  <link rel="icon" type="image/svg+xml" href="img/logo_pizzahouseclub.svg" />
+  <meta name="theme-color" content="#E53935" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="BOCADOS MESERO" />
+  <meta name="apple-mobile-web-app-title" content="PIZZA HOUSE CLUB MESERO" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/waiter.css?v=7" />
   <script>
     // Programmatic cache buster to clear sticky Service Worker and PWA caches
@@ -47,6 +47,9 @@
 <!-- ═══ PRINT AREA ═══ -->
 <div id="print-area"></div>
 
+<!-- ═══ WAITER LOGIN GATE (selección de mesero + PIN) ═══ -->
+<div id="waiter-login-gate"></div>
+
 <!-- ════════════════════════════════════
      TABLE SELECTOR MODAL
 ════════════════════════════════════ -->
@@ -60,6 +63,15 @@
       Confirmar Mesa
     </button>
   </div>
+</div>
+
+<!-- ════════════════════════════════════
+     TABLE ACTION MODAL (mesa ocupada: desocupar o editar pedido)
+════════════════════════════════════ -->
+<div class="modal-overlay hidden" id="table-action-modal-overlay"
+     onclick="if(event.target===this)closeTableActionModal()"
+     style="align-items:center;justify-content:center;z-index:600">
+  <div class="table-modal" id="table-action-modal" style="max-width:340px"></div>
 </div>
 
 <!-- ════════════════════════════════════
@@ -92,16 +104,17 @@
   <header class="waiter-header">
     <!-- Brand -->
     <div class="waiter-brand" style="display: flex; gap: 8px; align-items: center;">
-      <img src="logo_bocados.jpg" alt="Logo" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover;" />
+      <img src="img/logo_pizzahouseclub.svg" alt="Pizza House Club Logo" style="width: 34px; height: 34px; border-radius: 50%; object-fit: cover; box-shadow:0 0 0 2px #F59E0B;" />
       <div>
-        <div style="font-weight: 800; font-size: 16px; color: var(--text)">BOCADOS BURGUERS</div>
-        <div class="brand-sub" style="display:none">Mesero</div>
+        <div style="font-weight: 900; font-size: 14.5px; color: var(--text); font-family:'Montserrat',sans-serif; letter-spacing:.5px;">PIZZA HOUSE</div>
+        <div class="brand-sub" style="color:#F59E0B;font-size:10px;font-weight:700;text-transform:uppercase;">Mesero</div>
       </div>
     </div>
 
     <!-- Center: table + sync -->
     <div style="display:flex;align-items:center;gap:8px;flex:1;justify-content:center">
       <div class="table-badge no-table" id="current-table-badge">🪑 Mesa</div>
+      <div id="bcv-rate-widget" style="font-size:12px;color:var(--text2);"></div>
       <div class="sync-indicator">
         <div class="sync-dot offline" id="sync-dot"></div>
         <span id="sync-label" style="display:none">En línea</span>
@@ -110,6 +123,16 @@
 
     <!-- Right: actions (tablet only) + change table btn -->
     <div style="display:flex;align-items:center;gap:6px">
+      <button id="print-method-btn" onclick="togglePrintMethod()" title="Toca para cambiar el método de impresión"
+              style="background:var(--surface2);border:1.5px solid var(--border);color:var(--text2);
+                     padding:6px 10px;border-radius:9px;font-size:11px;font-weight:700;white-space:nowrap">
+        🖨️ Normal
+      </button>
+      <button id="current-waiter-badge" onclick="logoutWaiter()" title="Toca para cambiar de mesero"
+              style="background:var(--surface2);border:1.5px solid var(--accent);color:var(--accent);
+                     padding:6px 10px;border-radius:9px;font-size:11px;font-weight:700;white-space:nowrap;display:none">
+        👤 —
+      </button>
       <div class="header-actions">
         <a href="admin.html"
            style="background:var(--surface2);border:1.5px solid var(--border);color:var(--text2);
@@ -126,6 +149,9 @@
       </button>
     </div>
   </header>
+
+  <!-- ── LLAMADOS DE MESA EN TIEMPO REAL ── -->
+  <div id="waiter-calls-container" style="position:sticky; top:0; z-index:400; display:flex; flex-direction:column; gap:6px; padding:0; "></div>
 
   <!-- ── BODY ── -->
   <div class="waiter-body">
@@ -149,6 +175,15 @@
 
     <!-- ═══ CART PANEL ═══ -->
     <div class="cart-panel" id="cart-panel">
+
+      <!-- Editing-mode banner (visible only when editing an existing order) -->
+      <div id="editing-order-banner" style="display:none;background:var(--warning,#f59e0b);color:#111;
+           font-weight:800;font-size:12px;padding:8px 12px;display:none;align-items:center;
+           justify-content:space-between;gap:8px;">
+        <span id="editing-order-banner-text">✏️ Editando pedido</span>
+        <button onclick="cancelEditOrder()" style="background:#111;color:#fff;border:none;border-radius:6px;
+                padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;">Cancelar edición</button>
+      </div>
 
       <!-- Drawer header (visible when open) -->
       <div class="cart-drawer-header" id="cart-drawer-header" style="display:none">
@@ -188,7 +223,7 @@
           <span class="cart-total-amount" id="cart-total-amount">$0.00</span>
         </div>
         <button class="checkout-btn" id="checkout-btn"
-                onclick="event.stopPropagation(); openPaymentModal()" disabled>
+                onclick="event.stopPropagation(); handleCheckoutClick()" disabled>
           📝 Confirmar Pedido
         </button>
       </div>
@@ -197,13 +232,8 @@
   </div><!-- /waiter-body -->
 </div><!-- /waiter-app -->
 
-<!-- ═══ SCRIPTS ═══ -->
-<script src="js/firebase-config.js?v=7"></script>
-<script src="js/db.js?v=7"></script>
-<script src="js/data.js?v=7"></script>
-<script src="js/payments.js?v=7"></script>
-<script src="js/auth.js?v=7"></script>
-<script src="js/firestore-sync.js?v=7"></script>
-<script src="js/waiter.js?v=7"></script>
+<!-- ═══════════ SCRIPTS ═══════════ -->
+<script type="module" src="js/main-waiter.js"></script>
+
 </body>
 </html>

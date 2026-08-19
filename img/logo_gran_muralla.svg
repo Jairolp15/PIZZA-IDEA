@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <circle cx="100" cy="100" r="98" fill="#C8102E"/>
+  <circle cx="100" cy="100" r="98" fill="none" stroke="#F2C94C" stroke-width="3"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="square">
+    <!-- top-left block -->
+    <path d="M45 55 L90 55 L90 95 L70 95 L70 75 L45 75 Z"/>
+    <!-- top-right block -->
+    <path d="M155 55 L110 55 L110 95 L130 95 L130 75 L155 75 Z"/>
+    <!-- center bar -->
+    <path d="M40 100 L160 100"/>
+    <path d="M50 108 L150 108"/>
+    <!-- bottom-left block -->
+    <path d="M45 145 L90 145 L90 105 L70 105 L70 125 L45 125 Z"/>
+    <!-- bottom-right block -->
+    <path d="M155 145 L110 145 L110 105 L130 105 L130 125 L155 125 Z"/>
+  </g>
+</svg>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+  <title>Pizza House Club · Carta Digital</title>
+  <link rel="icon" type="image/svg+xml" href="img/logo_pizzahouseclub.svg" />
+  
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=ebGaramond:wght@100..900&family=hankenGrotesk:wght@100..900&display=swap" rel="stylesheet" />
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "error": "#ffb4ab", "on-primary": "#4d2700", "primary-fixed": "#ffdcc2", "primary": "#ffb77b",
+            "surface-container-lowest": "#0b0f11", "on-secondary": "#2f3133", "secondary-fixed-dim": "#c6c6c9",
+            "surface": "#111416", "inverse-primary": "#8c4f10", "primary-container": "#c8803f", "surface-tint": "#ffb77b",
+            "on-surface-variant": "#d8c3b4", "inverse-surface": "#e1e2e6", "on-primary-fixed": "#2e1500", "surface-bright": "#36393d",
+            "primary-fixed-dim": "#ffb77b", "on-background": "#e1e2e6", "background": "#111416", "inverse-on-surface": "#2e3134",
+            "on-error": "#690005", "on-error-container": "#ffdad6", "outline-variant": "#524439", "tertiary-container": "#92918b",
+            "secondary-fixed": "#e2e2e5", "tertiary-fixed": "#e5e2db", "on-primary-container": "#432100", "on-surface": "#e1e2e6",
+            "surface-container": "#1d2023", "surface-container-low": "#191c1f", "on-primary-fixed-variant": "#6d3a00",
+            "secondary-container": "#454749", "error-container": "#93000a", "surface-container-highest": "#323538", "outline": "#a08d80",
+            "on-secondary-fixed-variant": "#454749", "secondary": "#c6c6c9", "on-tertiary-fixed": "#1c1c18", "tertiary": "#c9c6c0",
+            "on-tertiary-container": "#2a2a26", "on-secondary-fixed": "#1a1c1e", "surface-dim": "#111416", "surface-container-high": "#272a2d",
+            "surface-variant": "#323538", "tertiary-fixed-dim": "#c9c6c0", "on-tertiary-fixed-variant": "#474742",
+            "on-tertiary": "#31312c", "on-secondary-container": "#b4b5b7"
+          },
+          borderRadius: { "DEFAULT": "0px", "lg": "0px", "xl": "0px", "full": "9999px" },
+          spacing: { "margin-desktop": "64px", "margin-mobile": "20px", "container-max": "1280px", "unit": "4px", "gutter": "24px" },
+          fontFamily: {
+            "headline-md": ["ebGaramond"], "display-lg": ["ebGaramond"], "headline-sm": ["ebGaramond"],
+            "label-sm": ["hankenGrotesk"], "body-lg": ["hankenGrotesk"], "body-md": ["hankenGrotesk"],
+            "headline-lg": ["ebGaramond"], "label-md": ["hankenGrotesk"], "display-lg-mobile": ["ebGaramond"]
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    @layer base {
+      body { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: contain; background: #111416; color: #e1e2e6; }
+      .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+      .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+  </style>
+</head>
+
+<body class="bg-surface text-on-surface font-body-md">
+  
+  <!-- Mobile Header -->
+  <header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl pt-safe shadow-[0_1px_8px_rgba(0,0,0,0.2)]">
+    <div class="h-16 px-margin-mobile flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <img class="h-8 w-auto object-contain" src="img/logo_pizzahouseclub.svg" alt="Pizza House Club" />
+        <span class="font-headline-sm text-headline-sm tracking-tight text-primary">Pizza House</span>
+      </div>
+      <div class="px-3 py-1 bg-surface-container border border-outline-variant/30 text-primary font-label-sm text-xs font-bold" id="mobile-bcv-rate">
+        BCV: --
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="relative w-full pt-16 bg-surface min-h-screen">
+    <div class="flex flex-col w-full pb-28 px-margin-mobile">
+      
+      <!-- Hero Banner -->
+      <section class="mt-4 mb-8 relative w-full rounded-none overflow-hidden h-64 bg-surface-container flex items-center justify-center">
+        <div class="absolute inset-0 bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800&auto=format&fit=crop&q=80');"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest/95 via-surface-container-lowest/50 to-transparent"></div>
+        <div class="relative z-10 w-full px-6 flex flex-col justify-end h-full pb-6">
+          <h1 class="font-headline-md text-headline-md text-primary tracking-tight mb-2">Wood-Fired Artisanal Pizza</h1>
+          <p class="font-body-md text-body-md text-on-surface-variant max-w-sm">Masa madre artesanal, tomates San Marzano e ingredientes de autor horneados a la leña.</p>
+        </div>
+      </section>
+
+      <!-- Category Filter Pills -->
+      <div class="flex items-center gap-3 mb-8 overflow-x-auto no-scrollbar py-2 border-b border-inverse-surface/10" id="mobile-cat-tabs"></div>
+
+      <!-- Menu Items List -->
+      <div class="flex flex-col gap-10" id="mobile-products-list"></div>
+
+    </div>
+  </main>
+
+  <!-- Bottom Floating Call Waiter Button -->
+  <div class="fixed bottom-6 right-6 z-40">
+    <button class="px-6 py-4 bg-primary text-on-primary font-label-md text-label-md uppercase tracking-widest font-bold shadow-2xl flex items-center gap-2 hover:bg-inverse-primary transition-all" onclick="window.location.href='index.html'">
+      <span class="material-symbols-outlined text-[22px]">shopping_bag</span>
+      <span>Hacer Pedido</span>
+    </button>
+  </div>
+
+  <script type="module" src="js/main-digital-menu.js"></script>
+</body>
+</html>

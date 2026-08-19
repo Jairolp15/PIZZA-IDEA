@@ -2,7 +2,17 @@
 //   QuickBite – Service Worker v2.0
 //   PWA Offline Support + Cache Strategy
 // ═══════════════════════════════════════════════════
-const CACHE_NAME = 'quickbite-v5';
+const CACHE_NAME = 'quickbite-v6';
+
+// Files whose content changes at runtime (app data/logic) — never cache-first these.
+const NETWORK_FIRST_PATTERNS = [
+  '/js/db.js',
+  '/js/auth.js',
+  '/js/data.js',
+  '/js/app.js',
+  '/js/payments.js',
+];
+
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -10,12 +20,7 @@ const STATIC_ASSETS = [
   '/css/styles.css',
   '/css/improvements.css',
   '/css/payments.css',
-  '/js/db.js',
-  '/js/auth.js',
   '/js/maps.js',
-  '/js/payments.js',
-  '/js/data.js',
-  '/js/app.js',
   'https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
@@ -66,7 +71,24 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Cache-first for everything else
+  // Network-first for app JS that carries live data/logic, so deletes/edits
+  // show up immediately without needing to clear the cache manually.
+  if (NETWORK_FIRST_PATTERNS.some(p => url.pathname.endsWith(p))) {
+    event.respondWith(
+      fetch(request)
+        .then(res => {
+          if (res && res.status === 200) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then(c => c.put(request, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(request))
+    );
+    return;
+  }
+
+  // Cache-first for everything else (truly static assets)
   event.respondWith(
     caches.match(request).then(cached => {
       if (cached) return cached;

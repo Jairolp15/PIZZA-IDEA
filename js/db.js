@@ -13,21 +13,107 @@ const DB = (() => {
     Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const ts = () => Date.now();
 
+  // ── LOCALSTORAGE-BACKED CACHE ───
+  let _memoryCache = {};
+
   const _read = (col) => {
-    const key = (col === 'tenants') ? 'qb_global_' + col : P + col;
-    try { return JSON.parse(localStorage.getItem(key) || '[]'); }
-    catch { return []; }
-  };
-  const _write = (col, data) => {
-    const key = (col === 'tenants') ? 'qb_global_' + col : P + col;
-    try {
-      localStorage.setItem(key, JSON.stringify(data));
+    if (!_memoryCache[col]) {
       try {
-        const ch = new BroadcastChannel('qb_sync');
-        ch.postMessage({ col, ts: ts() });
-        ch.close();
-      } catch {}
-    } catch (e) { console.error('[DB] write error:', col, e); }
+        const stored = localStorage.getItem(P + col);
+        if (stored) {
+          _memoryCache[col] = JSON.parse(stored);
+        } else {
+          _memoryCache[col] = col === 'settings' ? {} : [];
+        }
+      } catch (e) {
+        _memoryCache[col] = col === 'settings' ? {} : [];
+      }
+    }
+    return _memoryCache[col];
+  };
+
+  const _write = (col, data) => {
+    _memoryCache[col] = data;
+    try {
+      localStorage.setItem(P + col, JSON.stringify(data));
+    } catch (e) {
+      console.warn('[DB] Error writing to localStorage:', e);
+    }
+    try {
+      const ch = new BroadcastChannel('qb_sync');
+      ch.postMessage({ col, ts: ts() });
+      ch.close();
+    } catch {}
+    window.dispatchEvent(new CustomEvent('qb_sync', { detail: { col, ts: ts() } }));
+  };
+
+  // ── TOMBSTONES ─────────────────────────────────
+  // Evita que un pedido/documento borrado "reaparezca" si el borrado
+  // remoto en Firestore falla o llega tarde (offline, permisos, etc.)
+  //
+  // Antes el tombstone expiraba a las 24h pase lo que pase. Si el borrado
+  // remoto seguía fallando después de eso (p. ej. no hay firestore.rules
+  // que permitan "delete"), el documento volvía a aparecer una y otra vez
+  // sin importar cuántas veces se intentara borrar. Ahora el tombstone NO
+  // expira solo — se limpia únicamente cuando Firestore confirma el
+  // borrado (_clearTombstone se llama desde remove()/retryPendingDeletes()
+  // solo si la respuesta fue exitosa). Así, borrado localmente es
+  // definitivo en este dispositivo aunque la nube nunca lo confirme.
+  const TOMBSTONE_KEY = P + 'tombstones';
+
+  const _readTombstones = () => {
+    try {
+      const raw = localStorage.getItem(TOMBSTONE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch { return {}; }
+  };
+  const _writeTombstones = (t) => {
+    try { localStorage.setItem(TOMBSTONE_KEY, JSON.stringify(t)); } catch {}
+  };
+  const _markDeleted = (col, id) => {
+    const t = _readTombstones();
+    if (!t[col]) t[col] = {};
+    t[col][id] = Date.now();
+    _writeTombstones(t);
+  };
+  const _clearTombstone = (col, id) => {
+    const t = _readTombstones();
+    if (t[col] && t[col][id]) { delete t[col][id]; _writeTombstones(t); }
+  };
+  const isDeleted = (col, id) => {
+    const t = _readTombstones();
+    return !!(t[col] && t[col][id]);
+  };
+  // Reintenta el borrado remoto de cualquier documento que quedó pendiente
+  // (por ejemplo, se borró sin conexión). Se debe llamar cuando Firestore
+  // esté listo.
+  const retryPendingDeletes = () => {
+    if (!(window.FirestoreSync && FirestoreSync.isReady())) return;
+    const t = _readTombstones();
+    Object.keys(t).forEach(col => {
+      Object.keys(t[col] || {}).forEach(id => {
+        FirestoreSync.deleteDoc(col, id)
+          .then(ok => { if (ok) _clearTombstone(col, id); })
+          .catch(() => {});
+      });
+    });
+  };
+
+  const _setMemory = (col, data) => {
+    // Red de seguridad: pase lo que pase con el filtrado en el llamador
+    // (FirestoreSync), un documento marcado como borrado localmente jamás
+    // debe volver a entrar en memoria/localStorage.
+    const cleaned = Array.isArray(data) ? data.filter(r => !isDeleted(col, r.id)) : data;
+    _memoryCache[col] = cleaned;
+    try {
+      localStorage.setItem(P + col, JSON.stringify(cleaned));
+    } catch (e) {}
+    try {
+      const ch = new BroadcastChannel('qb_sync');
+      ch.postMessage({ col, ts: ts() });
+      ch.close();
+    } catch {}
+    window.dispatchEvent(new CustomEvent('qb_sync', { detail: { col, ts: ts() } }));
   };
 
   // ── COLLECTION CRUD ───────────────────────────
@@ -43,25 +129,28 @@ const DB = (() => {
   const findOne = (col, predOrObj) => find(col, predOrObj)[0] || null;
   const byId = (col, id) => _read(col).find(r => r.id === id) || null;
 
-  const insert = (col, data) => {
+  const insert = (col, data, syncToFirestore = true) => {
     const rows = _read(col);
-    // If the data already carries an explicit id, check for duplicates first
     if (data.id) {
       const existing = rows.findIndex(r => r.id === data.id);
       if (existing >= 0) {
-        // Already exists – update in place instead of inserting a duplicate
         rows[existing] = { ...rows[existing], ...data, updatedAt: ts() };
         _write(col, rows);
+        if (syncToFirestore && window.FirestoreSync && FirestoreSync.isReady()) FirestoreSync.updateDoc(col, data.id, rows[existing]);
         return rows[existing];
       }
     }
     const row = { id: uid(), createdAt: ts(), ...data };
     rows.push(row);
     _write(col, rows);
+    if (syncToFirestore && window.FirestoreSync && FirestoreSync.isReady()) FirestoreSync.saveDoc(col, row);
+    if (col === 'orders' && window.InventoryEngine && row.status !== 'cancelled') {
+      try { InventoryEngine.consumeForOrder(row); } catch (e) { console.warn('[Inventory] Error al descontar stock:', e); }
+    }
     return row;
   };
 
-  const update = (col, id, data) => {
+  const update = (col, id, data, syncToFirestore = true) => {
     const rows = _read(col);
     const i = rows.findIndex(r => r.id === id);
     if (i < 0) return null;
@@ -76,6 +165,7 @@ const DB = (() => {
 
     rows[i] = { ...rows[i], ...stampedData, updatedAt: ts() };
     _write(col, rows);
+    if (syncToFirestore && window.FirestoreSync && FirestoreSync.isReady()) FirestoreSync.updateDoc(col, id, stampedData);
 
     if (col === 'orders' && oldStatus !== 'delivered' && rows[i].status === 'delivered') {
       setTimeout(() => {
@@ -84,31 +174,54 @@ const DB = (() => {
         }
       }, 100);
     }
+    if (col === 'orders' && window.InventoryEngine && oldStatus !== 'cancelled' && rows[i].status === 'cancelled') {
+      try { InventoryEngine.restockForOrder(rows[i]); } catch (e) { console.warn('[Inventory] Error al reponer stock:', e); }
+    }
     return rows[i];
   };
 
-  const upsert = (col, matchFn, data) => {
+  const upsert = (col, matchFn, data, syncToFirestore = true) => {
     const rows = _read(col);
     const i = typeof matchFn === 'function'
       ? rows.findIndex(matchFn)
       : rows.findIndex(r => Object.keys(matchFn).every(k => r[k] === matchFn[k]));
-    if (i < 0) return insert(col, data);
+    if (i < 0) return insert(col, data, syncToFirestore);
+    
     rows[i] = { ...rows[i], ...data, updatedAt: ts() };
     _write(col, rows);
+    if (syncToFirestore && window.FirestoreSync && FirestoreSync.isReady()) FirestoreSync.updateDoc(col, rows[i].id, data);
     return rows[i];
   };
 
-  const remove = (col, id) => {
+  const remove = (col, id, syncToFirestore = true) => {
+    // Marca el documento como borrado ANTES de escribir, así si el
+    // listener de Firestore dispara mientras el delete remoto está en
+    // vuelo, el doc se sigue filtrando y no "reaparece" en pantalla.
+    _markDeleted(col, id);
     _write(col, _read(col).filter(r => r.id !== id));
+    if (syncToFirestore && window.FirestoreSync && FirestoreSync.isReady()) {
+      FirestoreSync.deleteDoc(col, id)
+        .then(ok => {
+          if (ok) {
+            _clearTombstone(col, id);
+          } else {
+            console.warn(`[DB] Borrado remoto no confirmado para ${col}/${id}; se reintentará.`);
+          }
+        })
+        .catch(() => {
+          console.warn(`[DB] Error borrando ${col}/${id} en Firestore; se reintentará.`);
+        });
+    }
     return true;
   };
 
-  const replace = (col, id, data) => {
+  const replace = (col, id, data, syncToFirestore = true) => {
     const rows = _read(col);
     const i = rows.findIndex(r => r.id === id);
     if (i < 0) return null;
     rows[i] = { id, createdAt: rows[i].createdAt, ...data, updatedAt: ts() };
     _write(col, rows);
+    if (syncToFirestore && window.FirestoreSync && FirestoreSync.isReady()) FirestoreSync.saveDoc(col, rows[i]);
     return rows[i];
   };
 
@@ -141,52 +254,52 @@ const DB = (() => {
 
   // ── SETTINGS ─────────────────────────────────
   const setting = (key) => {
-    try {
-      const s = JSON.parse(localStorage.getItem(P + 'settings') || '{}');
-      return key !== undefined ? (s[key] !== undefined ? s[key] : null) : s;
-    } catch { return key ? null : {}; }
+    const s = _read('settings') || {};
+    return key !== undefined ? (s[key] !== undefined ? s[key] : null) : s;
   };
 
-  const setSetting = (keyOrObj, val) => {
-    const s = setting() || {};
+  const setSetting = (keyOrObj, val, syncToFirestore = true) => {
+    const s = { ...(_read('settings') || {}) };
     if (typeof keyOrObj === 'object') Object.assign(s, keyOrObj);
     else s[keyOrObj] = val;
-    localStorage.setItem(P + 'settings', JSON.stringify(s));
+    _write('settings', s);
+    if (syncToFirestore && window.FirestoreSync && FirestoreSync.isReady()) {
+       FirestoreSync.saveSettings(s);
+    }
   };
 
   // ── ORDER COUNTER ────────────────────────────
   const nextOrderId = () => {
-    // If orderCounter is still using the old range (e.g. 4600+), reset or map it to a fresh 1-based index or just increment.
-    // Let's check if we have a counter. If it is 4600, let's start at 1. Or if it's already customized, let's increment it.
     let n = setting('orderCounter');
-    if (!n || typeof n !== 'number') {
-      n = 0;
-    }
-    // If they were at 4600 range, we can clean/reset it to a sequential number starting from the count of total orders + 1,
-    // or just let it increment. Let's start sequential from 1 if it's the first time, or increment.
+    if (!n || typeof n !== 'number') n = 0;
     n += 1;
     setSetting('orderCounter', n);
-    // Pad to 4 digits: BCDS-0001, BCDS-0002
     const padded = String(n).padStart(4, '0');
     return 'BCDS-' + padded;
   };
 
   // ── SEED FLAG ────────────────────────────────
-  const isSeeded = () => !!localStorage.getItem(P + '__seeded_v9__');
-  const markSeeded = () => localStorage.setItem(P + '__seeded_v9__', '1');
+  const isSeeded = () => localStorage.getItem(P + 'seeded') === 'true';
+  const markSeeded = () => localStorage.setItem(P + 'seeded', 'true');
 
   const nuke = () => {
-    Object.keys(localStorage).filter(k => k.startsWith(P))
-      .forEach(k => localStorage.removeItem(k));
-    localStorage.removeItem(P + '__seeded_v9__');
+    _memoryCache = {};
+    try {
+      localStorage.removeItem(P + 'seeded');
+      const collections = ['products', 'branches', 'settings', 'users', 'coupons', 'orders', 'expenses', 'inventory_logs'];
+      collections.forEach(col => localStorage.removeItem(P + col));
+    } catch (e) {}
   };
 
   return {
     uid, ts,
-    all, find, findOne, byId, insert, update, upsert, remove, replace,
+    _setMemory, // EXPOSED FOR FIRESTORE INITIAL SYNC
+    all, find, findOne, byId, insert, update, upsert, remove, delete: remove, replace,
     count, sum, sortBy,
     startOfDay, startOfWeek, startOfMonth, findToday,
     setting, setSetting, nextOrderId,
     isSeeded, markSeeded, nuke,
+    isDeleted, retryPendingDeletes,
   };
 })();
+window.DB = DB;

@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="100%" height="100%">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#241410"/>
+      <stop offset="70%" stop-color="#140b08"/>
+      <stop offset="100%" stop-color="#0a0504"/>
+    </radialGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFE066"/>
+      <stop offset="50%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+    <linearGradient id="crustGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="50%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+    <linearGradient id="cheeseGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="40%" stop-color="#FACC15"/>
+      <stop offset="100%" stop-color="#EAB308"/>
+    </linearGradient>
+    <linearGradient id="sauceGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EF4444"/>
+      <stop offset="60%" stop-color="#DC2626"/>
+      <stop offset="100%" stop-color="#991B1B"/>
+    </linearGradient>
+    <linearGradient id="pepGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#DC2626"/>
+      <stop offset="70%" stop-color="#991B1B"/>
+      <stop offset="100%" stop-color="#7F1D1D"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+    <filter id="dropShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000000" flood-opacity="0.6"/>
+    </filter>
+  </defs>
+
+  <!-- Background Base Badge -->
+  <circle cx="250" cy="250" r="236" fill="url(#bgGrad)" stroke="url(#goldGrad)" stroke-width="6"/>
+  <circle cx="250" cy="250" r="222" fill="none" stroke="#EF4444" stroke-width="2" stroke-dasharray="6 4" opacity="0.8"/>
+  <circle cx="250" cy="250" r="214" fill="none" stroke="#D97706" stroke-width="1.5" opacity="0.5"/>
+
+  <!-- Outer Text Arc Guide Paths (Hidden) -->
+  <path id="textArcTop" d="M 70 250 A 180 180 0 0 1 430 250" fill="none"/>
+  <path id="textArcBottom" d="M 430 250 A 180 180 0 0 1 70 250" fill="none"/>
+
+  <!-- Top Text: PIZZA HOUSE CLUB -->
+  <text font-family="'Montserrat', 'Outfit', 'Arial Black', sans-serif" font-size="33" font-weight="900" fill="url(#goldGrad)" letter-spacing="5" filter="url(#dropShadow)">
+    <textPath href="#textArcTop" startOffset="50%" text-anchor="middle">
+      PIZZA HOUSE CLUB
+    </textPath>
+  </text>
+
+  <!-- Bottom Text: CIUDAD OJEDA • ARTESANAL -->
+  <text font-family="'Montserrat', 'Outfit', sans-serif" font-size="19" font-weight="700" fill="#F3F4F6" letter-spacing="4" opacity="0.95">
+    <textPath href="#textArcBottom" startOffset="50%" text-anchor="middle">
+      ★ CIUDAD OJEDA • ARTESANAL ★
+    </textPath>
+  </text>
+
+  <!-- Center Decorative Glow -->
+  <circle cx="250" cy="245" r="110" fill="#EF4444" opacity="0.15" filter="url(#glow)"/>
+
+  <!-- PIZZA SLICE ARTWORK -->
+  <g id="pizzaSlice" transform="translate(0, 10)" filter="url(#dropShadow)">
+    <!-- Pizza Crust Arc -->
+    <path d="M 160 170 Q 250 120 340 170 Q 350 180 342 192 Q 250 145 158 192 Q 150 180 160 170 Z" 
+          fill="url(#crustGrad)" stroke="#78350F" stroke-width="2"/>
+    <ellipse cx="250" cy="155" rx="70" ry="12" fill="#FDE68A" opacity="0.3"/>
+
+    <!-- Tomato Sauce Layer -->
+    <path d="M 168 188 Q 250 146 332 188 L 250 330 Z" fill="url(#sauceGrad)"/>
+
+    <!-- Melting Mozzarella Cheese -->
+    <path d="M 172 192 
+             Q 210 158 250 160 
+             Q 290 158 328 192 
+             L 305 230 
+             Q 295 240 288 225 
+             Q 275 255 265 240 
+             Q 255 270 248 285 
+             Q 240 270 235 250 
+             Q 220 265 210 235 
+             Q 195 245 188 220 
+             Z" 
+          fill="url(#cheeseGrad)" stroke="#B45309" stroke-width="1.5"/>
+
+    <!-- Cheese Highlights & Melts -->
+    <path d="M 248 285 Q 250 320 249 335 Q 246 342 243 335 Q 242 310 244 285 Z" fill="url(#cheeseGrad)"/>
+    <path d="M 265 240 Q 268 275 266 295 Q 263 300 261 292 Q 260 265 262 240 Z" fill="url(#cheeseGrad)"/>
+
+    <!-- Pepperonis with 3D depth -->
+    <g id="pepperonis">
+      <!-- Top Left -->
+      <circle cx="215" cy="205" r="18" fill="url(#pepGrad)" stroke="#450A0A" stroke-width="2"/>
+      <ellipse cx="212" cy="202" rx="14" ry="12" fill="#EF4444" opacity="0.6"/>
+      <circle cx="218" cy="202" r="2.5" fill="#FEF08A" opacity="0.8"/>
+      <circle cx="210" cy="210" r="2" fill="#FEF08A" opacity="0.8"/>
+
+      <!-- Center Right -->
+      <circle cx="285" cy="215" r="19" fill="url(#pepGrad)" stroke="#450A0A" stroke-width="2"/>
+      <ellipse cx="282" cy="212" rx="15" ry="13" fill="#EF4444" opacity="0.6"/>
+      <circle cx="288" cy="212" r="3" fill="#FEF08A" opacity="0.8"/>
+      <circle cx="278" cy="220" r="2" fill="#FEF08A" opacity="0.8"/>
+
+      <!-- Lower Center -->
+      <circle cx="248" cy="260" r="16" fill="url(#pepGrad)" stroke="#450A0A" stroke-width="2"/>
+      <ellipse cx="246" cy="258" rx="13" ry="11" fill="#EF4444" opacity="0.6"/>
+      <circle cx="250" cy="256" r="2" fill="#FEF08A" opacity="0.8"/>
+    </g>
+
+    <!-- Basil Leaves -->
+    <g id="basilLeaves">
+      <!-- Leaf 1 -->
+      <path d="M 235 180 Q 248 170 255 185 Q 245 195 235 180 Z" fill="#16A34A" stroke="#14532D" stroke-width="1.5"/>
+      <path d="M 237 181 Q 246 179 253 184" fill="none" stroke="#86EFAC" stroke-width="1"/>
+      
+      <!-- Leaf 2 -->
+      <path d="M 270 240 Q 285 242 280 255 Q 268 252 270 240 Z" fill="#15803D" stroke="#14532D" stroke-width="1.5"/>
+      
+      <!-- Leaf 3 -->
+      <path d="M 200 230 Q 190 242 205 246 Q 212 235 200 230 Z" fill="#16A34A" stroke="#14532D" stroke-width="1.5"/>
+    </g>
+  </g>
+
+  <!-- Left & Right Stars & Wheat/Branch Accents -->
+  <g fill="url(#goldGrad)">
+    <polygon points="78,250 82,240 92,238 84,230 87,220 78,226 69,220 72,230 64,238 74,240"/>
+    <polygon points="422,250 426,240 436,238 428,230 431,220 422,226 413,220 416,230 408,238 418,240"/>
+  </g>
+</svg>

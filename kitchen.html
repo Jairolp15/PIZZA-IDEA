@@ -1,454 +1,188 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>QuickBite – Pantalla de Cocina (KDS)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>PIZZA HOUSE · Kitchen Display System (KDS)</title>
+  <link rel="icon" type="image/svg+xml" href="img/logo_pizzahouseclub.svg" />
+  
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=ebGaramond:wght@100..900&family=hankenGrotesk:wght@100..900&display=swap" rel="stylesheet" />
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "error": "#ffb4ab", "on-primary": "#4d2700", "primary-fixed": "#ffdcc2", "primary": "#ffb77b",
+            "surface-container-lowest": "#0b0f11", "on-secondary": "#2f3133", "secondary-fixed-dim": "#c6c6c9",
+            "surface": "#111416", "inverse-primary": "#8c4f10", "primary-container": "#c8803f", "surface-tint": "#ffb77b",
+            "on-surface-variant": "#d8c3b4", "inverse-surface": "#e1e2e6", "on-primary-fixed": "#2e1500", "surface-bright": "#36393d",
+            "primary-fixed-dim": "#ffb77b", "on-background": "#e1e2e6", "background": "#111416", "inverse-on-surface": "#2e3134",
+            "on-error": "#690005", "on-error-container": "#ffdad6", "outline-variant": "#524439", "tertiary-container": "#92918b",
+            "secondary-fixed": "#e2e2e5", "tertiary-fixed": "#e5e2db", "on-primary-container": "#432100", "on-surface": "#e1e2e6",
+            "surface-container": "#1d2023", "surface-container-low": "#191c1f", "on-primary-fixed-variant": "#6d3a00",
+            "secondary-container": "#454749", "error-container": "#93000a", "surface-container-highest": "#323538", "outline": "#a08d80",
+            "on-secondary-fixed-variant": "#454749", "secondary": "#c6c6c9", "on-tertiary-fixed": "#1c1c18", "tertiary": "#c9c6c0",
+            "on-tertiary-container": "#2a2a26", "on-secondary-fixed": "#1a1c1e", "surface-dim": "#111416", "surface-container-high": "#272a2d",
+            "surface-variant": "#323538", "tertiary-fixed-dim": "#c9c6c0", "on-tertiary-fixed-variant": "#474742",
+            "on-tertiary": "#31312c", "on-secondary-container": "#b4b5b7"
+          },
+          borderRadius: { "DEFAULT": "0px", "lg": "0px", "xl": "0px", "full": "9999px" },
+          spacing: { "margin-mobile": "20px", "container-max": "1280px", "gutter": "24px", "margin-desktop": "64px", "unit": "4px" },
+          fontFamily: {
+            "body-md": ["hankenGrotesk"], "headline-sm": ["ebGaramond"], "label-sm": ["hankenGrotesk"],
+            "display-lg-mobile": ["ebGaramond"], "display-lg": ["ebGaramond"], "headline-md": ["ebGaramond"],
+            "label-md": ["hankenGrotesk"], "headline-lg": ["ebGaramond"], "body-lg": ["hankenGrotesk"]
+          }
+        }
+      }
+    }
+  </script>
+
   <style>
-    :root {
-      --primary: #FF416C;
-      --primary-dark: #d63058;
-      --secondary: #FF4B2B;
-      --bg: #090909;
-      --bg2: #121212;
-      --surface: #1a1a1a;
-      --border: #2c2c2c;
-      --text: #f0f0f0;
-      --text2: #aaa;
-      --success: #38ef7d;
-      --info: #4fc3f7;
-      --font: 'Outfit', sans-serif;
+    @layer base {
+      html, body { margin: 0; padding: 0; background: #111416; color: #e1e2e6; font-family: 'hankenGrotesk', sans-serif; height: 100%; overflow: hidden; }
+      body { overscroll-behavior: none; }
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font);
-      padding: 24px;
-      overflow-x: hidden;
-    }
-
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 24px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 16px;
-    }
-
-    h1 {
-      font-size: 28px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .stats {
-      font-size: 16px;
-      color: var(--text2);
-      background: var(--bg2);
-      padding: 8px 16px;
-      border-radius: 20px;
-      border: 1px solid var(--border);
-    }
-
-    .kitchen-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 20px;
-    }
-
-    .ticket-card {
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-      transition: all 0.3s;
-    }
-
-    .ticket-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .ticket-id {
-      font-size: 18px;
-      font-weight: 800;
-      color: #fff;
-    }
-
-    .badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 12px;
-      text-transform: uppercase;
-    }
-
-    .badge-delivery { background: rgba(255,179,71,0.15); color: #FFB347; }
-    .badge-pickup { background: rgba(56,239,125,0.15); color: #38ef7d; }
-    .badge-dinein { background: rgba(0,176,155,0.15); color: #00b09b; }
-
-    .overdue-ticket {
-      border-color: #FF416C !important;
-      box-shadow: 0 0 15px rgba(255, 65, 108, 0.4) !important;
-      animation: pulse-border 2s infinite alternate;
-    }
-    @keyframes pulse-border {
-      0% { box-shadow: 0 0 5px rgba(255, 65, 108, 0.2); }
-      100% { box-shadow: 0 0 20px rgba(255, 65, 108, 0.6); }
-    }
-    @keyframes blinker {
-      50% { opacity: 0; }
-    }
-
-    .ticket-meta {
-      font-size: 13px;
-      color: var(--text2);
-      line-height: 1.5;
-    }
-
-    .ticket-items {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding: 8px 0;
-    }
-
-    .ticket-item {
-      font-size: 14px;
-      color: #fff;
-    }
-
-    .item-qty {
-      font-weight: 800;
-      color: var(--primary);
-      margin-right: 6px;
-    }
-
-    .item-modifiers {
-      font-size: 11px;
-      color: #FFB347;
-      margin-left: 18px;
-      margin-top: 2px;
-      font-style: italic;
-    }
-
-    .divider {
-      height: 1px;
-      background: var(--border);
-      border: none;
-    }
-
-    .actions {
-      display: flex;
-      gap: 8px;
-    }
-
-    button {
-      font-family: var(--font);
-      font-size: 13px;
-      font-weight: 700;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 14px;
-      cursor: pointer;
-      transition: opacity 0.2s;
-    }
-
-    button:active { opacity: 0.8; }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--primary), var(--secondary));
-      color: #fff;
-      flex: 1;
-    }
-
-    .btn-success {
-      background: var(--success);
-      color: #111;
-      flex: 1;
-    }
-
-    .btn-info {
-      background: var(--info);
-      color: #111;
-      flex: 1;
-    }
-
-    .btn-print {
-      background: var(--bg2);
-      color: #fff;
-      border: 1px solid var(--border);
-      padding: 10px 12px;
-    }
-
-    /* Status classes */
-    .status-preparing { border-color: var(--primary); background: rgba(255, 65, 108, 0.03); }
-    .status-on_way { border-color: var(--info); background: rgba(79, 195, 247, 0.03); }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-thumb { background: #323538; }
   </style>
 </head>
-<body>
 
-  <header>
-    <h1>🍳 Cocina BOCADOS BURGUERS</h1>
-    <div class="stats" id="stats-counter">0 comandas activas</div>
+<body class="bg-background font-body-md text-on-background h-screen flex flex-col">
+
+  <!-- ═══════════ FULL-WIDTH KITCHEN TOPBAR ═══════════ -->
+  <header class="h-20 bg-surface-container-low border-b border-outline-variant/20 z-40 flex items-center justify-between px-8 flex-shrink-0">
+    <!-- Brand / Back Link -->
+    <div class="flex items-center gap-6">
+      <div class="flex items-center gap-3">
+        <img alt="Logo" class="h-10 w-auto object-contain" src="img/logo_pizzahouseclub.svg" />
+        <div>
+          <span class="font-headline-sm text-headline-sm text-primary tracking-tight uppercase block leading-tight">Pizza House</span>
+          <span class="text-[10px] text-on-surface-variant uppercase tracking-widest font-bold">Kitchen Display System (KDS)</span>
+        </div>
+      </div>
+
+      <div class="h-6 w-px bg-outline-variant/30 hidden md:block"></div>
+
+      <div class="flex items-center gap-3">
+        <a href="admin.html" class="px-3 py-1.5 bg-surface border border-outline-variant/30 text-xs font-bold text-on-surface-variant hover:text-primary hover:border-primary transition-colors flex items-center gap-1">
+          <span class="material-symbols-outlined text-sm">arrow_back</span>
+          <span>Admin</span>
+        </a>
+        <a href="waiter.html" class="px-3 py-1.5 bg-surface border border-outline-variant/30 text-xs font-bold text-on-surface-variant hover:text-primary hover:border-primary transition-colors flex items-center gap-1">
+          <span class="material-symbols-outlined text-sm">table_restaurant</span>
+          <span>Meseros</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Center Search -->
+    <div class="hidden lg:flex items-center bg-surface px-4 py-2 border border-outline-variant/20">
+      <span class="material-symbols-outlined text-outline mr-2 text-xl">search</span>
+      <input id="kitchen-search" class="bg-transparent border-none focus:outline-none text-on-surface placeholder:text-on-surface-variant text-sm w-64" placeholder="Buscar comandas..." type="text" />
+    </div>
+
+    <!-- Right Controls: Audio + Staff Info -->
+    <div class="flex items-center gap-6">
+      <button id="sound-btn" onclick="toggleKitchenSound()" class="px-3 py-2 bg-surface border border-outline-variant/30 text-on-surface-variant hover:text-primary transition-colors flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
+        <span class="material-symbols-outlined text-base">volume_up</span> <span>Audio ON</span>
+      </button>
+
+      <div class="flex items-center gap-3 pl-4 border-l border-outline-variant/20">
+        <div class="text-right">
+          <p class="font-label-md text-label-md text-on-surface uppercase">Staff Portal</p>
+          <p class="text-[10px] text-primary uppercase tracking-widest font-bold" id="kitchen-user-name">Chef Pizzaiolo</p>
+        </div>
+        <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center border border-primary-container">
+          <span class="material-symbols-outlined text-on-primary text-[20px]">person</span>
+        </div>
+      </div>
+    </div>
   </header>
 
-  <main class="kitchen-grid" id="kitchen-grid">
-    <!-- Tickets injected dynamically -->
+  <!-- ═══════════ STATION FILTERS HEADER ═══════════ -->
+  <div class="px-8 py-4 flex flex-row items-center justify-between border-b border-outline-variant/20 bg-surface-container flex-shrink-0">
+    <div class="flex items-baseline gap-4">
+      <h1 class="font-headline-md text-headline-md text-primary tracking-tight uppercase leading-none">Comandas en Vivo</h1>
+      <p class="font-label-md text-label-md text-on-surface-variant tracking-wider uppercase text-xs">Estación: <span class="text-primary font-bold" id="active-station-label">All Stations</span></p>
+    </div>
+
+    <div class="flex flex-row gap-6 items-center">
+      <div class="flex bg-surface border border-outline-variant/30 overflow-hidden" id="station-buttons-bar">
+        <button onclick="setKitchenStation('all')" id="station-btn-all" class="px-5 py-2 font-label-md text-label-md uppercase tracking-wider text-on-primary bg-primary transition-colors border-r border-outline-variant/30 font-bold">
+          Todas las Estaciones
+        </button>
+        <button onclick="setKitchenStation('pizza')" id="station-btn-pizza" class="px-5 py-2 font-label-md text-label-md uppercase tracking-wider text-on-surface hover:bg-surface-container-high transition-colors border-r border-outline-variant/30 font-bold">
+          🍕 Horno Pizzas
+        </button>
+        <button onclick="setKitchenStation('prep')" id="station-btn-prep" class="px-5 py-2 font-label-md text-label-md uppercase tracking-wider text-on-surface hover:bg-surface-container-high transition-colors border-r border-outline-variant/30 font-bold">
+          🍔 Prep / Burgers
+        </button>
+        <button onclick="setKitchenStation('bar')" id="station-btn-bar" class="px-5 py-2 font-label-md text-label-md uppercase tracking-wider text-on-surface hover:bg-surface-container-high transition-colors font-bold">
+          🥤 Bebidas & Bar
+        </button>
+      </div>
+
+      <div class="flex items-center gap-4 pl-6 border-l border-outline-variant/30">
+        <div class="flex flex-col items-end">
+          <span class="font-label-sm text-[10px] text-on-surface-variant uppercase font-bold">Tiempo Prom.</span>
+          <span class="font-headline-sm text-headline-sm text-primary leading-none">14m</span>
+        </div>
+        <div class="flex flex-col items-end pl-4 border-l border-outline-variant/20">
+          <span class="font-label-sm text-[10px] text-on-surface-variant uppercase font-bold">Total Tickets</span>
+          <span class="font-headline-sm text-headline-sm text-primary leading-none" id="total-tickets-count">0</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ FULL-SCREEN KANBAN BOARD ═══════════ -->
+  <main class="flex-1 p-6 overflow-hidden bg-background">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 h-full">
+      
+      <!-- Column 1: PENDING -->
+      <div class="flex flex-col h-full bg-surface-container-low border border-outline-variant/20 p-4 overflow-hidden">
+        <div class="flex items-center justify-between pb-3 mb-3 border-b-2 border-tertiary flex-shrink-0">
+          <div class="flex items-center gap-2">
+            <div class="w-3 h-3 bg-tertiary"></div>
+            <h2 class="font-headline-sm text-headline-sm text-on-surface uppercase tracking-tight">Pendientes</h2>
+          </div>
+          <span class="font-label-md text-label-md text-on-surface-variant font-bold" id="count-pending">0 Tckts</span>
+        </div>
+        <div class="flex-1 overflow-y-auto flex flex-col gap-4 pr-1" id="kds-pending-cards"></div>
+      </div>
+
+      <!-- Column 2: IN PREP -->
+      <div class="flex flex-col h-full bg-surface-container-low border border-outline-variant/20 p-4 overflow-hidden">
+        <div class="flex items-center justify-between pb-3 mb-3 border-b-2 border-primary flex-shrink-0">
+          <div class="flex items-center gap-2">
+            <div class="w-3 h-3 bg-primary animate-pulse"></div>
+            <h2 class="font-headline-sm text-headline-sm text-primary uppercase tracking-tight">En Preparación</h2>
+          </div>
+          <span class="font-label-md text-label-md text-primary font-bold" id="count-preparing">0 Tckts</span>
+        </div>
+        <div class="flex-1 overflow-y-auto flex flex-col gap-4 pr-1" id="kds-preparing-cards"></div>
+      </div>
+
+      <!-- Column 3: READY -->
+      <div class="flex flex-col h-full bg-surface-container-low border border-outline-variant/20 p-4 overflow-hidden">
+        <div class="flex items-center justify-between pb-3 mb-3 border-b-2 border-tertiary-fixed flex-shrink-0">
+          <div class="flex items-center gap-2">
+            <div class="w-3 h-3 bg-tertiary-fixed"></div>
+            <h2 class="font-headline-sm text-headline-sm text-tertiary-fixed uppercase tracking-tight">Listos para Despacho</h2>
+          </div>
+          <span class="font-label-md text-label-md text-tertiary-fixed font-bold" id="count-ready">0 Tckts</span>
+        </div>
+        <div class="flex-1 overflow-y-auto flex flex-col gap-4 pr-1" id="kds-ready-cards"></div>
+      </div>
+
+    </div>
   </main>
 
-  <script src="js/firebase-config.js"></script>
-  <script src="js/db.js"></script>
-  <script src="js/firestore-sync.js"></script>
-  <script>
-    // Audio alert using Web Audio API
-    function playAlertSound() {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
-        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.15); // A5
-        
-        gain.gain.setValueAtTime(0.3, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
-        
-        osc.start();
-        osc.stop(ctx.currentTime + 0.4);
-      } catch (err) {
-        console.warn('Audio contextual blocked by browser security policy:', err);
-      }
-    }
-
-    function timeAgo(ts) {
-      const diff = (Date.now() - ts) / 1000;
-      if (diff < 60) return 'Ahora';
-      if (diff < 3600) return `${Math.floor(diff/60)} min`;
-      if (diff < 86400) return `${Math.floor(diff/3600)} h`;
-      return `${Math.floor(diff/86400)} d`;
-    }
-
-    let previousActiveCount = 0;
-
-    function orderTypeBadge(o) {
-      if (o.orderType === 'delivery') return 'badge-delivery';
-      if (o.orderType === 'dine_in')  return 'badge-dinein';
-      return 'badge-pickup';
-    }
-
-    function orderTypeLabel(o) {
-      if (o.orderType === 'delivery') return '🛵 Delivery';
-      if (o.orderType === 'dine_in')  return `🍽️ Mesa ${o.tableNumber || '?'}`;
-      return '🏪 Pick-up';
-    }
-
-    function getItemModText(i) {
-      // Support both old (modifierText string) and new (modifiers array) format
-      if (i.modifiers && i.modifiers.length) return i.modifiers.join(' · ');
-      if (i.modifierText) return i.modifierText;
-      return '';
-    }
-
-    function renderKitchen() {
-      const grid = document.getElementById('kitchen-grid');
-      const counter = document.getElementById('stats-counter');
-      if (!grid) return;
-
-      const orders = DB.all('orders')
-        .filter(o => o.status === 'pending' || o.status === 'preparing' || o.status === 'on_way')
-        .sort((a, b) => a.createdAt - b.createdAt);
-
-      counter.textContent = `${orders.length} comandas activas`;
-
-      if (orders.length > previousActiveCount) {
-        const hasNewPending = orders.some(o => o.status === 'pending');
-        if (hasNewPending) playAlertSound();
-      }
-      previousActiveCount = orders.length;
-
-      if (!orders.length) {
-        grid.innerHTML = `
-          <div style="grid-column:1/-1; text-align:center; padding:80px; color:#555;">
-            <div style="font-size:72px; margin-bottom:16px;">🍳</div>
-            <h2>¡Todo listo por aquí!</h2>
-            <p style="margin-top:8px;">No hay pedidos pendientes en la cocina.</p>
-          </div>
-        `;
-        return;
-      }
-
-      grid.innerHTML = orders.map(o => {
-        let cardClass = '';
-        if (o.status === 'preparing') cardClass = ' status-preparing';
-        else if (o.status === 'on_way') cardClass = ' status-on_way';
-
-        const isOverdue = o.status === 'preparing' && (Date.now() - o.createdAt) > 90 * 1000;
-        if (isOverdue) cardClass += ' overdue-ticket';
-
-        const nextStatus = o.orderType === 'delivery' ? 'on_way' : 'delivered';
-
-        return `
-          <div class="ticket-card${cardClass}">
-            <div class="ticket-header">
-              <span class="ticket-id">#${o.id}</span>
-              ${isOverdue ? `<span class="badge" style="background:rgba(255,65,108,0.2);color:#FF416C;border:1px solid #FF416C;animation:blinker 1.5s linear infinite;font-size:10px;">⚠️ RETRASADO</span>` : ''}
-              <span class="badge ${orderTypeBadge(o)}">${orderTypeLabel(o)}</span>
-            </div>
-
-            <div class="ticket-meta">
-              ⏱️ <strong>${timeAgo(o.createdAt)}</strong><br>
-              👤 ${o.userName}${o.userPhone ? ` (${o.userPhone})` : ''}
-              ${o.scheduledTime ? `<div style="margin-top:8px;padding:6px 10px;background:rgba(255,179,71,0.15);border:1.5px solid #FFB347;border-radius:10px;color:#FFB347;font-size:12px;font-weight:800;">🕒 ${o.scheduledTime}</div>` : ''}
-            </div>
-
-            <hr class="divider">
-
-            <div class="ticket-items">
-              ${(o.items || []).map(i => {
-                const mods = getItemModText(i);
-                const notes = i.notes ? `<div class="item-modifiers">📝 ${i.notes}</div>` : '';
-                return `
-                  <div class="ticket-item">
-                    <span class="item-qty">${i.qty}x</span><strong>${i.name}</strong>
-                    ${mods ? `<div class="item-modifiers">▸ ${mods}</div>` : ''}
-                    ${notes}
-                  </div>`;
-              }).join('')}
-            </div>
-
-            <hr class="divider">
-
-            <div class="actions">
-              ${o.status === 'pending' ? `
-                <button class="btn-primary" onclick="updateStatus('${o.id}', 'preparing')">🍳 Preparar</button>
-              ` : ''}
-              ${o.status === 'preparing' ? `
-                <button class="btn-success" onclick="updateStatus('${o.id}', '${nextStatus}')">📦 Listo</button>
-              ` : ''}
-              ${o.status === 'on_way' ? `
-                <button class="btn-info" onclick="updateStatus('${o.id}', 'delivered')">✅ Entregado</button>
-              ` : ''}
-              <button class="btn-print" onclick="printReceipt('${o.id}')">🖨️</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    async function updateStatus(orderId, status) {
-      DB.update('orders', orderId, { status });
-      // Sync status change to Firestore
-      if (typeof FirestoreSync !== 'undefined' && FirestoreSync.isReady()) {
-        FirestoreSync.updateOrder(orderId, { status, _syncedAt: Date.now() });
-      }
-      renderKitchen();
-    }
-
-    function printReceipt(orderId) {
-      const o = DB.byId('orders', orderId);
-      if (!o) return;
-
-      const w = window.open('', '_blank', 'width=350,height=600');
-      if (!w) return;
-
-      const itemsHtml = (o.items || []).map(i => {
-        const mods = (i.modifiers && i.modifiers.length) ? i.modifiers.join(', ') : (i.modifierText || '');
-        return `
-        <tr>
-          <td style="padding:4px 0; font-size:12px;">${i.qty}x ${i.name}</td>
-          <td style="text-align:right; font-size:12px;">$${(i.price*i.qty).toFixed(2)}</td>
-        </tr>
-        ${mods ? `<tr><td colspan="2" style="font-size:10px; color:#555; padding-left:10px; font-style:italic;">▸ ${mods}</td></tr>` : ''}
-        ${i.notes ? `<tr><td colspan="2" style="font-size:10px; color:#555; padding-left:10px; font-style:italic;">📝 ${i.notes}</td></tr>` : ''}`;
-      }).join('');
-      `).join('');
-
-      w.document.write(`
-        <html>
-        <head>
-          <title>Ticket #${o.id}</title>
-          <style>
-            @media print { body { margin: 0; } }
-            body { font-family: 'Courier New', monospace; width: 280px; padding: 10px; color: #000; background: #fff; }
-            .center { text-align: center; }
-            .separator { border-top: 1px dashed #000; margin: 8px 0; }
-            .bold { font-weight: bold; }
-            table { width: 100%; border-collapse: collapse; }
-          </style>
-        </head>
-        <body onload="window.print(); window.close();">
-          <div class="center">
-            <h3 style="margin:4px 0;">🍔 BOCADOS BURGUERS 🍔</h3>
-            <span style="font-size:10px;">Ticket de Comanda</span>
-          </div>
-          <div class="separator"></div>
-          <div style="font-size:11px;">
-            <span class="bold">Pedido:</span> #${o.id}<br>
-            <span class="bold">Fecha:</span> ${new Date(o.createdAt).toLocaleString('es-VE')}<br>
-            <span class="bold">Tipo:</span> ${o.orderType === 'delivery' ? 'DELIVERY' : o.orderType === 'dine_in' ? `SALÓN – Mesa ${o.tableNumber}` : 'PICK-UP'}<br>
-            <span class="bold">Cliente:</span> ${o.userName}<br>
-            <span class="bold">Tlf:</span> ${o.userPhone || '-'}<br>
-            ${o.deliveryAddress ? '<span class="bold">Dirección:</span> ' + o.deliveryAddress.address + '<br>' : ''}
-          </div>
-          <div class="separator"></div>
-          <table>
-            ${itemsHtml}
-          </table>
-          <div class="separator"></div>
-          <div style="font-size:12px; text-align:right;">
-            Subtotal: $${o.subtotal.toFixed(2)}<br>
-            ${o.deliveryFee > 0 ? `Delivery: $${o.deliveryFee.toFixed(2)}<br>` : ''}
-            ${o.discount > 0 ? `Descuento: -$${o.discount.toFixed(2)}<br>` : ''}
-            <span class="bold">Total: $${o.total.toFixed(2)}</span>
-          </div>
-          <div class="separator"></div>
-          <div class="center" style="font-size:10px;">
-            ¡Gracias por su preferencia!
-          </div>
-        </body>
-        </html>
-      `);
-      w.document.close();
-    }
-
-    // Auto-update clock interval
-    setInterval(renderKitchen, 5000);
-
-    // Initial render
-    renderKitchen();
-
-    // BroadcastChannel (same device sync)
-    try {
-      const ch = new BroadcastChannel('qb_sync');
-      ch.onmessage = (e) => {
-        if (e.data?.col === 'orders') renderKitchen();
-      };
-    } catch {}
-
-    // Firestore real-time listener (cross-device)
-    FirestoreSync.init().then(ready => {
-      if (!ready) return;
-      FirestoreSync.listenOrders(orders => {
-        renderKitchen();
-      }, { statuses: ['pending', 'preparing', 'on_way'] });
-    });
-  </script>
+  <script type="module" src="js/main-kitchen.js"></script>
 </body>
 </html>

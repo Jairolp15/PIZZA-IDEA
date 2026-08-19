@@ -1,44 +1,42 @@
 {
-    "name": "QuickBite – Ciudad Ojeda",
-    "short_name": "QuickBite",
-    "description": "Pide tu comida favorita en minutos. Delivery o Pick-up en Ciudad Ojeda, Zulia.",
+    "name": "Pizza House Club – Ciudad Ojeda",
+    "short_name": "Pizza House",
+    "description": "Las mejores pizzas artesanales, club house y alitas BBQ en Ciudad Ojeda (@pizzahouseclub).",
     "start_url": "/index.html",
     "scope": "/",
     "display": "standalone",
-    "background_color": "#0d0d0d",
-    "theme_color": "#FF416C",
+    "background_color": "#0d0b0a",
+    "theme_color": "#E53935",
     "orientation": "portrait-primary",
     "lang": "es",
-    "categories": ["food", "shopping"],
+    "categories": ["food", "shopping", "restaurant"],
     "prefer_related_applications": false,
     "icons": [
         {
-            "src": "assets/icon-192.png",
-            "sizes": "192x192",
-            "type": "image/png",
-            "purpose": "any maskable"
-        },
-        {
-            "src": "assets/icon-512.png",
-            "sizes": "512x512",
-            "type": "image/png",
+            "src": "img/logo_pizzahouseclub.svg",
+            "sizes": "192x192 512x512",
+            "type": "image/svg+xml",
             "purpose": "any maskable"
         }
     ],
-    "screenshots": [],
     "shortcuts": [
         {
-            "name": "Ver Menú",
+            "name": "Ver Menú de Pizzas",
             "short_name": "Menú",
-            "url": "/index.html",
-            "description": "Ir directo al menú"
+            "url": "/index.html#menu-section",
+            "description": "Explorar pizzas y especialidades"
         },
         {
-            "name": "Mis Pedidos",
-            "short_name": "Pedidos",
-            "url": "/index.html#orders",
-            "description": "Ver historial de pedidos"
+            "name": "App de Mesero",
+            "short_name": "Mesero",
+            "url": "/waiter.html",
+            "description": "Comandas y mesas"
+        },
+        {
+            "name": "Cocina KDS",
+            "short_name": "Cocina",
+            "url": "/kitchen.html",
+            "description": "Pantalla de pedidos en cocina"
         }
-    ],
-    "related_applications": []
+    ]
 }

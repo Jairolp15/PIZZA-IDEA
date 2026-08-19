@@ -1027,7 +1027,7 @@ async function printOrderReceipt(orderId) {
         .logo {
           font-size: 28px;
           font-weight: 800;
-          color: #FF416C;
+          color: #C8102E;
           display: inline-block;
           margin-bottom: 4px;
         }
@@ -1131,7 +1131,7 @@ async function printOrderReceipt(orderId) {
         
         <div class="total-row">
           <span>Total Pagado:</span>
-          <span style="color:#FF416C;">$${order.total.toFixed(2)}</span>
+          <span style="color:#C8102E;">$${order.total.toFixed(2)}</span>
         </div>
         
         <div class="divider"></div>
@@ -1217,7 +1217,7 @@ function showOfflineSuccessModal(order) {
     <div class="modal-backdrop" onclick="closeConfirmModal()"></div>
     <div class="confirm-sheet" style="text-align:center; padding:30px; border-radius:24px; background:#1a1a1a; border:1px solid #333; max-width:400px; margin:20px auto; position:relative; z-index:1001; box-shadow:0 10px 30px rgba(0,0,0,0.5);">
       <span style="font-size:56px; display:block; margin-bottom:12px;">📶</span>
-      <h3 style="color:#FFB347; font-size:20px; font-weight:800; margin-bottom:10px;">Pedido Guardado en Cola</h3>
+      <h3 style="color:#E3B23C; font-size:20px; font-weight:800; margin-bottom:10px;">Pedido Guardado en Cola</h3>
       <p style="font-size:13px; color:#ccc; margin-top:10px; line-height:1.5; margin-bottom:15px;">
         Actualmente estás <strong>sin conexión a internet</strong>.<br/>
         Hemos guardado tu pedido de forma segura en tu dispositivo. Se enviará automáticamente a la cocina cuando recuperes la conexión.
@@ -1227,7 +1227,7 @@ function showOfflineSuccessModal(order) {
         <strong>Total:</strong> $${order.total.toFixed(2)}<br/>
         <strong>Productos:</strong> ${order.items.map(i => `${i.qty}x ${i.name}`).join(', ')}
       </div>
-      <button class="btn-primary w-full" onclick="closeConfirmModal()" style="border-radius:12px; padding:12px; font-weight:700; background:linear-gradient(135deg,#FF416C,#FF4B2B); color:#fff; border:none; cursor:pointer; font-family:'Outfit';">Entendido</button>
+      <button class="btn-primary w-full" onclick="closeConfirmModal()" style="border-radius:12px; padding:12px; font-weight:700; background:linear-gradient(135deg,#C8102E,#7A0D1C); color:#fff; border:none; cursor:pointer; font-family:'Outfit';">Entendido</button>
     </div>`;
     modal.classList.add('open');
 }

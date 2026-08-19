@@ -204,3 +204,16 @@ const Payments = (() => {
     verify,
   };
 })();
+
+
+// --- AUTO-ATTACH TO WINDOW FOR MODULE SUPPORT ---
+
+
+// --- AUTO-ATTACH TO WINDOW FOR MODULE SUPPORT ---
+if(typeof Payments !== 'undefined') window.Payments = Payments;
+if(typeof getBizInfo !== 'undefined') window.getBizInfo = getBizInfo;
+if(typeof bankOptionsHTML !== 'undefined') window.bankOptionsHTML = bankOptionsHTML;
+if(typeof getDenominations !== 'undefined') window.getDenominations = getDenominations;
+if(typeof process !== 'undefined') window.process = process;
+if(typeof printReceipt !== 'undefined') window.printReceipt = printReceipt;
+if(typeof verify !== 'undefined') window.verify = verify;

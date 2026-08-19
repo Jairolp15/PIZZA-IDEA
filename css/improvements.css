@@ -37,7 +37,7 @@
 
 /* ── GRADIENT TEXT ── */
 .grad-text {
-  background: linear-gradient(135deg, #FF416C, #FFB347);
+  background: linear-gradient(135deg, #C8102E, #E3B23C);
   -webkit-background-clip: text; -webkit-text-fill-color: transparent;
 }
 
@@ -133,8 +133,8 @@ input:valid:not(:placeholder-shown) { border-color: var(--success) !important; }
   content: '🤍';
 }
 .heart-btn.liked {
-  background: rgba(255, 65, 108, 0.1);
-  color: #FF416C;
+  background: rgba(200, 16, 46, 0.12);
+  color: #C8102E;
 }
 .heart-btn.liked::before {
   content: '❤️';
@@ -150,7 +150,7 @@ input:valid:not(:placeholder-shown) { border-color: var(--success) !important; }
   transition: color 0.2s;
 }
 .star-btn.active {
-  color: #FFB347 !important;
+  color: #E3B23C !important;
 }
 
 /* ── SKELETON CARD ── */

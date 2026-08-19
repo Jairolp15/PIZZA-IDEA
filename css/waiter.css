@@ -3,29 +3,32 @@
    Optimizado para móvil y tablet
 ═══════════════════════════════════════════════════ */
 
+.price-bs { font-size: 11px; color: var(--text2, #999); font-weight: 500; display: inline-block; }
+
 :root {
-  --primary:      #FF416C;
-  --primary-dark: #d63058;
-  --secondary:    #FF4B2B;
-  --accent:       #f7c948;
-  --bg:           #0d0d0d;
-  --bg2:          #141414;
-  --surface:      #1c1c1c;
-  --surface2:     #242424;
-  --border:       #2e2e2e;
-  --text:         #f2f2f2;
-  --text2:        #999;
-  --text3:        #666;
-  --success:      #38ef7d;
-  --warning:      #f7c948;
-  --danger:       #ff4757;
-  --info:         #4fc3f7;
+  --primary:      #E68369;
+  --primary-dark: #C86147;
+  --secondary:    #D4A373;
+  --accent:       #E68369;
+  --bg:           #0C0A09;
+  --bg2:          #141110;
+  --surface:      #191513;
+  --surface2:     #231D1A;
+  --border:       #2C2521;
+  --text:         #F7EBE1;
+  --text2:        #A89A90;
+  --text3:        #6B6058;
+  --success:      #34D399;
+  --warning:      #FBBF24;
+  --danger:       #F87171;
+  --info:         #60A5FA;
   --font:         'Outfit', sans-serif;
+  --font-serif:   'Playfair Display', serif;
   --radius:       14px;
   --radius-sm:    10px;
   --shadow:       0 8px 32px rgba(0,0,0,0.5);
   --header-h:     56px;
-  --cart-h:       72px; /* mobile bottom bar height */
+  --cart-h:       72px;
 }
 
 /* ── RESET ── */
@@ -573,19 +576,26 @@ input, select, textarea { font-family: var(--font); outline: none; }
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 20px;
-  padding: 24px 20px;
+  padding: 20px 20px 16px;
   width: 100%;
   max-width: 400px;
+  max-height: 92vh;
   box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
 }
-.table-modal h2 { font-size: 19px; font-weight: 800; margin-bottom: 4px; text-align: center; }
-.table-modal .subtitle { text-align: center; color: var(--text2); font-size: 13px; margin-bottom: 18px; }
+.table-modal h2 { font-size: 19px; font-weight: 800; margin-bottom: 4px; text-align: center; flex-shrink: 0; }
+.table-modal .subtitle { text-align: center; color: var(--text2); font-size: 13px; margin-bottom: 14px; flex-shrink: 0; }
 
 .tables-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
   margin-bottom: 16px;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+  padding: 2px;
 }
 .table-btn {
   aspect-ratio: 1;
@@ -620,6 +630,7 @@ input, select, textarea { font-family: var(--font); outline: none; }
   border-radius: 12px;
   font-size: 15px;
   font-weight: 800;
+  flex-shrink: 0;
 }
 .table-modal-confirm:disabled { opacity: 0.35; cursor: not-allowed; }
 
@@ -934,21 +945,44 @@ input, select, textarea { font-family: var(--font); outline: none; }
 .waiter-toast.info    { border-color: var(--info); }
 
 /* ══════════════════════════════════════════════
-   PRINT (Térmica 80mm)
+   PRINT (Térmica 58mm)
+   @page es lo que evita que el navegador use una
+   hoja Carta/A4 por defecto — sin esto, la impresora
+   Bluetooth comprime toda la hoja grande al ancho del
+   rollo y el ticket sale diminuto en una esquina con
+   el resto del papel en negro.
 ══════════════════════════════════════════════ */
+@page { size: 58mm auto; margin: 0; }
 @media print {
-  * { visibility: hidden; }
-  #print-area, #print-area * { visibility: visible; }
+  /* Antes se usaba "visibility:hidden" + position:fixed en #print-area.
+     Eso oculta el resto de la página visualmente, pero no la saca del
+     flujo del documento, así que el navegador seguía calculando la altura
+     de impresión en base a todo el dashboard del mesero (mucho más alto
+     que el ticket) — de ahí el papel en blanco de más al final.
+     Ahora se ocultan por completo (display:none) todos los hermanos de
+     #print-area, para que la altura del documento sea la del ticket real
+     y @page auto pueda recortar el rollo justo donde termina el contenido. */
+  body > *:not(#print-area) { display: none !important; }
+  html, body { width: 58mm; height: auto; margin: 0; }
   #print-area {
     display: block !important;
-    position: fixed;
-    top: 0; left: 0;
-    width: 80mm;
-    padding: 4mm;
+    position: static;
+    width: 50mm;
+    padding: 2mm;
     font-family: 'Courier New', monospace;
-    font-size: 10pt;
+    font-size: 8pt;
+    font-weight: 700;
+    line-height: 1.3;
     color: #000;
     background: #fff;
+    box-sizing: border-box;
+  }
+  /* Todo el texto del ticket en negro sólido y negrita pareja — nada de
+     grises más claros (modificadores, notas, etc.) que salen débiles o
+     borrosos en la impresora térmica. */
+  #print-area * {
+    color: #000 !important;
+    font-weight: 700 !important;
   }
 }
 #print-area { display: none; }
@@ -958,6 +992,14 @@ input, select, textarea { font-family: var(--font); outline: none; }
 ══════════════════════════════════════════════ */
 @media (min-width: 700px) {
   :root { --cart-w: 320px; }
+
+  .table-modal {
+    max-width: 520px;
+    max-height: 85vh;
+  }
+  .tables-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
 
   .waiter-body {
     flex-direction: row;

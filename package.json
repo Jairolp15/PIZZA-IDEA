@@ -1,0 +1,30 @@
+{
+  "name": "idea-app-tlf-main",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jairolp15/idea-app-tlf-main.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Jairolp15/idea-app-tlf-main/issues"
+  },
+  "homepage": "https://github.com/Jairolp15/idea-app-tlf-main#readme",
+  "dependencies": {
+    "firebase": "^12.17.1"
+  },
+  "devDependencies": {
+    "vite": "^8.2.1"
+  }
+}

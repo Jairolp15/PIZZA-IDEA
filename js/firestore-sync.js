@@ -1,8 +1,10 @@
 // ═══════════════════════════════════════════════════
-//   QuickBite – Firestore Sync Layer v1.0
+//   QuickBite – Firestore Sync Layer v2.0
 //   Sincronización en tiempo real entre dispositivos
 // ═══════════════════════════════════════════════════
 'use strict';
+
+import { collection, doc, setDoc, deleteDoc as firestoreDeleteDoc, onSnapshot } from 'firebase/firestore';
 
 const FirestoreSync = (() => {
   let db = null;
@@ -10,27 +12,20 @@ const FirestoreSync = (() => {
   let _listeners = [];
   let _initialized = false;
 
+  const colRef = (name) => collection(db, `tenants/${_tenant}/${name}`);
+  const docRef = (name, id) => doc(db, `tenants/${_tenant}/${name}`, id);
+
   // ── INIT ─────────────────────────────────────────
   async function init() {
     if (_initialized) return true;
     try {
-      const cfg = window.FirebaseConfig;
-      if (!cfg || !cfg.apiKey || cfg.apiKey === '') {
-        console.warn('[FirestoreSync] Sin credenciales Firebase. Modo local activado.');
+      if (window.FirestoreDB) {
+        db = window.FirestoreDB;
+      } else {
+        console.warn('[FirestoreSync] window.FirestoreDB no disponible.');
         return false;
       }
 
-      // Load Firebase SDKs dynamically
-      if (!window.firebase) {
-        await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
-        await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js');
-      }
-
-      if (!firebase.apps.length) {
-        firebase.initializeApp(cfg);
-      }
-
-      db = firebase.firestore();
       _tenant = window.ACTIVE_TENANT || 'demo';
       _initialized = true;
       console.log('[FirestoreSync] ✅ Conectado a Firestore – tenant:', _tenant);
@@ -41,133 +36,55 @@ const FirestoreSync = (() => {
     }
   }
 
-  function loadScript(src) {
-    return new Promise((resolve, reject) => {
-      if (document.querySelector(`script[src="${src}"]`)) { resolve(); return; }
-      const s = document.createElement('script');
-      s.src = src;
-      s.onload = resolve;
-      s.onerror = reject;
-      document.head.appendChild(s);
-    });
-  }
-
-  // ── COLLECTION REF ────────────────────────────────
-  const col = (name) => db.collection(`tenants/${_tenant}/${name}`);
-
-  // ── ORDERS ───────────────────────────────────────
-  async function saveOrder(order) {
+  // ── GENERIC CRUD ─────────────────────────────────
+  async function saveDoc(collectionName, docData) {
     if (!db) return null;
     try {
-      await col('orders').doc(order.id).set({
-        ...order,
-        _syncedAt: Date.now(),
-        _source: 'waiter',
-      });
-      console.log('[FirestoreSync] Pedido guardado:', order.id);
-      return order;
-    } catch (err) {
-      console.error('[FirestoreSync] Error guardando pedido:', err);
-      return null;
-    }
-  }
-
-  async function updateOrder(orderId, data) {
-    if (!db) return null;
-    try {
-      await col('orders').doc(orderId).update({
-        ...data,
-        _syncedAt: Date.now(),
-      });
+      await setDoc(docRef(collectionName, docData.id), {
+        ...docData,
+        _syncedAt: Date.now()
+      }, { merge: true });
       return true;
     } catch (err) {
-      console.error('[FirestoreSync] Error actualizando pedido:', err);
+      console.error(`[FirestoreSync] Error guardando en ${collectionName}:`, err);
       return null;
     }
   }
 
-  // ── PRODUCTS ─────────────────────────────────────
-  async function saveProducts(products) {
-    if (!db) return;
-    try {
-      const batch = db.batch();
-      products.forEach(p => {
-        batch.set(col('products').doc(p.id), p);
-      });
-      await batch.commit();
-      console.log('[FirestoreSync] Productos sincronizados:', products.length);
-    } catch (err) {
-      console.error('[FirestoreSync] Error guardando productos:', err);
-    }
-  }
-
-  async function getProducts() {
+  async function updateDoc(collectionName, docId, data) {
     if (!db) return null;
     try {
-      const snap = await col('products').get();
-      return snap.docs.map(d => d.data());
+      await setDoc(docRef(collectionName, docId), {
+        ...data,
+        _syncedAt: Date.now()
+      }, { merge: true });
+      return true;
     } catch (err) {
-      console.error('[FirestoreSync] Error cargando productos:', err);
+      console.error(`[FirestoreSync] Error actualizando en ${collectionName}:`, err);
       return null;
     }
   }
 
-  // ── SETTINGS ─────────────────────────────────────
-  async function saveSettings(settings) {
-    if (!db) return;
-    try {
-      await db.collection('tenants').doc(_tenant).set({ settings }, { merge: true });
-    } catch (err) {
-      console.error('[FirestoreSync] Error guardando settings:', err);
-    }
-  }
-
-  async function getSettings() {
+  async function deleteDoc(collectionName, docId) {
     if (!db) return null;
     try {
-      const doc = await db.collection('tenants').doc(_tenant).get();
-      return doc.exists ? (doc.data().settings || null) : null;
+      await firestoreDeleteDoc(docRef(collectionName, docId));
+      return true;
     } catch (err) {
+      console.error(`[FirestoreSync] Error eliminando en ${collectionName}:`, err);
       return null;
     }
   }
 
-  // ── REAL-TIME LISTENERS ───────────────────────────
-  function listenOrders(callback, filter = {}) {
+  function listenCollection(collectionName, callback, errorCallback) {
     if (!db) return () => {};
-    let query = col('orders').orderBy('createdAt', 'desc').limit(100);
-
-    if (filter.statuses) {
-      query = col('orders').where('status', 'in', filter.statuses)
-                           .orderBy('createdAt', 'desc');
-    }
-
-    const unsub = query.onSnapshot(snap => {
-      const orders = snap.docs.map(d => d.data());
-      // Sync to localStorage – insert() now deduplicates by id automatically
-      orders.forEach(o => {
-        const existing = DB.byId('orders', o.id);
-        if (!existing) {
-          DB.insert('orders', o);
-        } else if ((o._syncedAt || 0) > (existing._syncedAt || 0)) {
-          DB.update('orders', o.id, o);
-        }
-        // If o._syncedAt is not newer, keep local version (local changes win)
-      });
-      callback(orders);
+    const q = colRef(collectionName);
+    const unsub = onSnapshot(q, snap => {
+      const docs = snap.docs.map(d => d.data());
+      callback(collectionName, docs);
     }, err => {
-      console.error('[FirestoreSync] Listener error:', err);
-    });
-
-    _listeners.push(unsub);
-    return unsub;
-  }
-
-  function listenProducts(callback) {
-    if (!db) return () => {};
-    const unsub = col('products').onSnapshot(snap => {
-      const products = snap.docs.map(d => d.data());
-      callback(products);
+      console.error(`[FirestoreSync] Listener error en ${collectionName}:`, err);
+      if (typeof errorCallback === 'function') errorCallback(err);
     });
     _listeners.push(unsub);
     return unsub;
@@ -178,44 +95,91 @@ const FirestoreSync = (() => {
     _listeners = [];
   }
 
-  // ── TABLES ───────────────────────────────────────
-  async function getActiveTables() {
-    if (!db) return [];
-    try {
-      const snap = await col('orders')
-        .where('status', 'in', ['pending', 'preparing'])
-        .where('orderType', '==', 'dine_in')
-        .get();
-      return snap.docs.map(d => d.data().tableNumber).filter(Boolean);
-    } catch (err) {
-      return [];
-    }
+  // ── INIT CACHE (Waits for initial snapshots) ─────
+  async function initCache(collectionsToSync) {
+    if (!db) return;
+    const promises = collectionsToSync.map(collectionName => {
+      return new Promise((resolve) => {
+        let isFirstLoad = true;
+        listenCollection(collectionName, (cName, docs) => {
+          const cleanDocs = docs.filter(d => {
+            // Si este documento fue borrado localmente (p.ej. un pedido eliminado
+            // desde el admin) pero todavía aparece en Firestore, lo ocultamos y
+            // reintentamos el borrado remoto en vez de dejar que "reaparezca".
+            if (window.DB && typeof window.DB.isDeleted === 'function' && window.DB.isDeleted(cName, d.id)) {
+              deleteDoc(cName, d.id).catch(() => {});
+              return false;
+            }
+            if (cName === 'products' && (!d.name || d.name === 'undefined' || d.price === undefined)) {
+              console.warn('[Sync] Eliminando producto corrupto de Firestore:', d.id);
+              deleteDoc(cName, d.id).catch(() => {});
+              return false;
+            }
+            return true;
+          });
+          // If collection is empty in Firestore, automatically seed it from local DB first to prevent wiping user data
+          if (cleanDocs.length === 0) {
+            const localDocs = (window.DB && typeof window.DB.all === 'function') ? window.DB.all(cName) : [];
+            if (localDocs && localDocs.length > 0) {
+              console.log(`[Sync] Firestore vacío para "${cName}". Subiendo datos locales de localStorage...`);
+              localDocs.forEach(d => saveDoc(cName, d));
+            } else if (cName === 'products') {
+              console.log('[Sync] Firestore vacío. Sembrando productos por defecto...');
+              const seed = window.SEED_PRODUCTS;
+              if (seed) {
+                seed.forEach(p => saveDoc('products', p));
+              }
+            }
+          }
+
+          if (cName === 'users') {
+            const hasAdmin = cleanDocs.some(u => u.role === 'admin' || (u.email && u.email.toLowerCase() === 'admin'));
+            if (!hasAdmin) {
+              const localAdmin = window.DB?.byId?.('users', 'admin-001') || window.DB?.findOne?.('users', u => u.role === 'admin' || (u.email && u.email.toLowerCase() === 'admin'));
+              if (localAdmin) {
+                cleanDocs.push(localAdmin);
+              }
+            }
+          }
+          // Send to DB memory directly
+          if (window.DB && typeof window.DB._setMemory === 'function') {
+             window.DB._setMemory(cName, cleanDocs);
+          }
+          if (isFirstLoad) {
+            isFirstLoad = false;
+            resolve();
+          }
+        }, (err) => {
+          if (isFirstLoad) {
+            isFirstLoad = false;
+            resolve();
+          }
+        });
+      });
+    });
+    await Promise.all(promises);
+    console.log('[FirestoreSync] Caché inicial cargada para:', collectionsToSync);
   }
 
-  async function deleteOrder(orderId) {
-    if (!db) return null;
-    try {
-      await col('orders').doc(orderId).delete();
-      return true;
-    } catch (err) {
-      console.error('[FirestoreSync] Error eliminando pedido:', err);
-      return null;
-    }
+  function listenOrders(callback) {
+    return listenCollection('orders', (col, docs) => {
+      callback(docs);
+    });
   }
 
   return {
     init,
-    saveOrder,
-    updateOrder,
-    deleteOrder,
-    saveProducts,
-    getProducts,
-    saveSettings,
-    getSettings,
+    saveDoc,
+    updateDoc,
+    deleteDoc,
+    listenCollection,
     listenOrders,
-    listenProducts,
-    getActiveTables,
+    initCache,
     stopAll,
+    saveSettings: (settings) => saveDoc('settings', { id: 'general', ...settings }),
+    saveOrder: (order) => saveDoc('orders', order),
+    updateOrder: (orderId, data) => updateDoc('orders', orderId, data),
     isReady: () => _initialized && !!db,
   };
 })();
+window.FirestoreSync = FirestoreSync;

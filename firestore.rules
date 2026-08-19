@@ -1,0 +1,32 @@
+rules_version = '2';
+
+// ═══════════════════════════════════════════════════
+//   QuickBite / Bocados – Reglas de seguridad Firestore
+// ═══════════════════════════════════════════════════
+// La app no usa Firebase Auth (el login de Admin/Mesero es una
+// verificación propia, no de Firebase), así que estas reglas no pueden
+// depender de request.auth. En vez de eso, se restringe el acceso a la
+// forma exacta de las rutas que usa la app: tenants/{tenant}/{coleccion}/{doc}.
+//
+// IMPORTANTE: esto es lo que probablemente faltaba y causaba que los
+// pedidos "borrados" volvieran a aparecer — sin este archivo desplegado,
+// Firestore puede estar denegando `delete` (u otras operaciones) según
+// las reglas por defecto del proyecto, y la app no tenía forma de saberlo
+// porque el error se registra en consola pero no se muestra al usuario.
+//
+// Para que esto tenga efecto hay que desplegarlo:
+//   firebase deploy --only firestore:rules
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /tenants/{tenant}/{collection}/{docId} {
+      // Solo se permite operar dentro de las colecciones que la app
+      // realmente usa (ver js/main-admin.js / js/main-waiter.js).
+      allow read, write: if collection in [
+        'orders', 'products', 'users', 'expenses', 'coupons',
+        'tenants', 'inventory_logs', 'insumos', 'inventory_stock',
+        'settings', 'branches'
+      ];
+    }
+  }
+}
